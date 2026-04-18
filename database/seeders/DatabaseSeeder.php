@@ -23,5 +23,6 @@ class DatabaseSeeder extends Seeder
         ]);
 
         $this->call(TransTypeSeeder::class);
+        $this->call(PartyTransactionSeeder::class);
     }
 }
