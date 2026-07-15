@@ -42,7 +42,7 @@
         </td>
     </tr>
     <tr style=" color: red; padding-bottom: 5px;">
-        <td colspan="2"><strong>CREDIT DEBIT SHORT REPORT OF ALL PERSON</strong></td>
+        <td colspan="2"><strong>{{ $reportTitle ?? 'CREDIT DEBIT SHORT REPORT OF ALL PERSON' }}</strong></td>
     </tr>
 </table>
 <table style="width: 90%; margin: 0 auto;">

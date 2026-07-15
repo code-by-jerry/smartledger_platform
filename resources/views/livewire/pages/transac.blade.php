@@ -1,9 +1,9 @@
 <div>
-    <div class="bg-white p-4 shadow rounded-lg flex justify-between items-center mb-6">
+    <div class="bg-white px-3 py-2.5 border border-zoho-border rounded-md flex flex-col gap-3 sm:flex-row sm:justify-between sm:items-center mb-3">
         {{--        <h1 class="text-xl font-semibold ">Dashboard</h1>--}}
         <x-forms.head header="Transaction"/>
         <!-- Search & Filter Container -->
-        <div class="flex items-center gap-4">
+        <div class="flex flex-wrap items-center gap-2">
             <!-- Search Bar -->
             <x-filter.search wire:model.live="searchTerm"/>
             <!-- Filter Button -->
@@ -16,7 +16,7 @@
                     <x-button.pdf>Pdf</x-button.pdf>
                 </a>
             @else
-                <button disabled class="px-4 py-2 bg-gray-400 text-white rounded-md cursor-not-allowed">
+                <button disabled class="px-4 py-2 bg-gray-400 text-white rounded-md cursor-not-allowed text-sm">
                     Pdf
                 </button>
             @endif
@@ -62,10 +62,10 @@
         </div>
     </x-filter.drop-section>
 
-    <div class="w-1/3  grid grid-cols-1 md-grid-cols-1 gap-4 mb-6">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
         <x-cards.card1
             :title="$party->name . ' ' . ($party->party_type == 1 ? ' (Customer)' : ' (Supplier)')"
-            :value="$party->phone . ' ' . $party->adrs_1">
+            :value="trim(($party->phone ?? '') . ' ' . ($party->adrs_1 ?? '') . ($party->gstin ? ' · GSTIN: '.$party->gstin : ''))">
 
             <x-slot name="icon">
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
@@ -80,21 +80,22 @@
                     <path d="M21 16l-5 3l5 2"/>
                 </svg>
             </x-slot>
-
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                 class="icon icon-tabler icons-tabler-outline icon-tabler-credit-card-pay">
-                <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-                <path d="M12 19h-6a3 3 0 0 1 -3 -3v-8a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v4.5"/>
-                <path d="M3 10h18"/>
-                <path d="M16 19h6"/>
-                <path d="M19 16l3 3l-3 3"/>
-                <path d="M7.005 15h.005"/>
-                <path d="M11 15h2"/>
-            </svg>
-
         </x-cards.card1>
 
+        <div class="bg-white px-3 py-3 border border-zoho-border rounded-md">
+            <p class="text-xs text-zoho-muted">Party credit</p>
+            <p class="text-lg font-semibold text-emerald-600 mt-1">₹{{ number_format($partyTotals['totalCredit'], 2) }}</p>
+            <p class="text-xs text-zoho-muted mt-2">Party debit</p>
+            <p class="text-sm font-semibold text-rose-600 mt-0.5">₹{{ number_format($partyTotals['totalDebit'], 2) }}</p>
+        </div>
+
+        <div class="bg-white px-3 py-3 border border-zoho-border rounded-md">
+            <p class="text-xs text-zoho-muted">Closing balance</p>
+            <p class="text-xl font-semibold mt-1 {{ $partyTotals['balance'] < 0 ? 'text-rose-600' : 'text-emerald-600' }}">
+                ₹{{ number_format($partyTotals['balance'], 2) }}
+            </p>
+            <p class="text-[11px] text-zoho-muted mt-1">All active transactions</p>
+        </div>
     </div>
 
     <x-forms.create :id="$vid" :max-width="'2xl'">
@@ -109,22 +110,35 @@
                         @endforeach
                     </x-input.modal-select>
                     <x-input.floating label="Amount" wire:model="amount"/>
+                    <x-input.floating label="Bill No" wire:model="bill_no"/>
                 </div>
                 <div class="w-full flex-col flex gap-5">
 
                     <x-input.floating type="date" label="Transaction Date" wire:model="date"/>
+                    <x-input.modal-select label="Payment Method" wire:model="payment_method">
+                        <option value="">Select method</option>
+                        <option value="Cash">Cash</option>
+                        <option value="UPI">UPI</option>
+                        <option value="Bank Transfer">Bank Transfer</option>
+                        <option value="Cheque">Cheque</option>
+                        <option value="Card">Card</option>
+                        <option value="Other">Other</option>
+                    </x-input.modal-select>
+                    <x-input.floating label="Description" wire:model="desc"/>
                     <x-input.floating label="Transaction Image" wire:model="image" type="file"/>
                 </div>
             </div>
-            @if($trans_type == 'Item Out')
+            @if(\App\Services\BalanceService::hasLineItems($trans_type))
 
                 <div class="mt-5 text-xs space-y-3 h-72 overflow-y-auto pr-6">
-                    <h3 class="text-lg font-semibold">Items</h3>
+                    <h3 class="text-sm font-semibold text-gray-900">
+                        {{ $trans_type === 'Item In' ? 'Purchase items (stock in)' : 'Sale items (stock out)' }}
+                    </h3>
                     <table class="table-auto w-full">
                         <thead class="pb-12">
                         <tr class="border-b border-gray-400 bg-gray-100">
                             <th width="5%" class="py-4">No</th>
-                            <th>Name</th>
+                            <th>Product</th>
                             <th>Qty</th>
                             <th>Price</th>
                             <th width="15%" class="text-center">Total</th>
@@ -136,6 +150,15 @@
                             <tr>
                                 <td class="py-6">{{ $index + 1 }}</td>
                                 <td>
+                                    <select wire:model.live="items.{{ $index }}.product_id"
+                                            class="w-full text-xs border-gray-300 rounded-md mb-1">
+                                        <option value="">Custom item</option>
+                                        @foreach($products as $product)
+                                            <option value="{{ $product->id }}">
+                                                {{ $product->name }} (Stock: {{ number_format($product->stock_qty, 2) }})
+                                            </option>
+                                        @endforeach
+                                    </select>
                                     <x-input.product-float label="Item Name" wire:model="items.{{ $index }}.item_name"/>
                                 </td>
                                 <td>
@@ -186,99 +209,139 @@
     <!-- Transactions Table -->
     <x-table.temp title="Transaction">
         <x-slot name="head">
-            {{--                <th class="p-2 text-left">#</th>--}}
-            {{--            <x-table.th>#</x-table.th>--}}
-            <th class="p-2 text-left">#</th>
-            <th class="p-2 text-left">Name</th>
-            <th class="p-2 text-left">Qty</th>
-            <th class="p-2 text-left">Debit</th>
-            <th class="p-2 text-left">Credit</th>
-            <th class="p-2 text-left">Balance</th>
-            <th class="p-2 text-left">Actions</th>
+            <th class="px-3 py-2 text-left">#</th>
+            <th class="px-3 py-2 text-left">Date</th>
+            <th class="px-3 py-2 text-left">Type</th>
+            <th class="px-3 py-2 text-left">Items</th>
+            <th class="px-3 py-2 text-left">Qty</th>
+            <th class="px-3 py-2 text-left">Bill / Pay</th>
+            <th class="px-3 py-2 text-right">Debit</th>
+            <th class="px-3 py-2 text-right">Credit</th>
+            <th class="px-3 py-2 text-right">Balance</th>
+            <th class="px-3 py-2 text-center">Actions</th>
         </x-slot>
 
-        @php
-            $totalCredit = 0;
-            $totalDebit = 0;
-        @endphp
-        @foreach($list as $index => $row)
-            <tr class="border-t font-lex font-semibold tracking-wider">
-                <td class="p-2">{{$index+1}}</td>
-                <td class="p-2">
-                    <div class="flex justify-start">
-                        @php
-                            $items = json_decode($row->items, true) ?? [];
-                            $itemTotal = 0;
-                            if (!empty($items)) {
-                                foreach ($items as $item) {
-                                    $itemTotal += ($item['item_quantity'] ?? 0) * ($item['item_price'] ?? 0);
-                                }
-                            }
-                        @endphp
-                        @if(!empty($items))
-                            <div class="flex flex-col">
-                                @foreach($items as $index => $item)
-                                    <div class="flex items-center gap-x-2 text-xs font-semibold">
-                                        <div class="w-2 h-2 rounded-full bg-gray-400"></div>
-                                        <div class="capitalize">&nbsp;{{ $item['item_name'] ?? 'N/A' }},</div>
-                                    </div>
-                                @endforeach
-                            </div>
-                        @else
-                            <span class="text-gray-500 text-xs">No Items</span>
-                        @endif
-                        <span class="text-xs px-5">{{$row->date}}</span>
-                    </div>
+        @if($list->currentPage() > 1 || abs($openingBalance) > 0.00001)
+            <tr class="border-t bg-blue-50/50 text-sm">
+                <td class="px-3 py-2 text-xs font-medium text-gray-700" colspan="6">
+                    Opening balance (brought forward)
                 </td>
-                <td class="p-2 text-green-500">
-                    <div class="flex justify-start">
-                        @if(!empty($items))
-                            <div class="text-start text-xs font-semibold">
-                                @foreach($items as $item)
-                                    <div class="flex flex-col">
-                                        <div>{{ $item['item_quantity'] ?? 0 }}</div>
-                                    </div>
-                                @endforeach
-                            </div>
-                        @else
-                            <span class="text-gray-500">No Items</span>
-                        @endif
-                    </div>
+                <td class="px-3 py-2"></td>
+                <td class="px-3 py-2"></td>
+                <td class="px-3 py-2 text-right font-semibold text-gray-900 whitespace-nowrap">
+                    ₹ {{ number_format($openingBalance, 2) }}
                 </td>
-                <td class="p-2 text-red-500">
-                    @if($row->trans_type == 'Item Out')
-                        @php
-                            $totalDebit += $row->amount + $itemTotal;
-                        @endphp
-                        ₹ {{ number_format($row->amount + $itemTotal, 2) }}
+                <td class="px-3 py-2"></td>
+            </tr>
+        @endif
+
+        @forelse($list as $index => $row)
+            @php
+                $items = is_string($row->items) ? (json_decode($row->items, true) ?? []) : ($row->items ?? []);
+            @endphp
+            <tr class="border-t text-sm hover:bg-gray-50 align-top">
+                <td class="px-3 py-2 text-zoho-muted">{{ $list->firstItem() + $index }}</td>
+                <td class="px-3 py-2 whitespace-nowrap text-xs text-gray-700">
+                    {{ \Carbon\Carbon::parse($row->date)->format('d M Y') }}
+                    <div class="text-[11px] text-zoho-muted">{{ \Carbon\Carbon::parse($row->date)->format('h:i A') }}</div>
+                </td>
+                <td class="px-3 py-2">
+                    @php
+                        $typeClass = match ($row->trans_type) {
+                            'Amount Received' => 'bg-emerald-50 text-emerald-700',
+                            'Amount Paid' => 'bg-blue-50 text-blue-700',
+                            'Item In' => 'bg-violet-50 text-violet-700',
+                            default => 'bg-rose-50 text-rose-700',
+                        };
+                    @endphp
+                    <span class="inline-flex px-2 py-0.5 text-[11px] font-medium rounded {{ $typeClass }}">
+                        {{ $row->trans_type }}
+                    </span>
+                    @if($row->desc && $row->desc !== '-')
+                        <div class="text-[11px] text-zoho-muted mt-1 max-w-[140px] truncate" title="{{ $row->desc }}">{{ $row->desc }}</div>
                     @endif
                 </td>
-                <td class="p-2 text-green-500">
-                    @if($row->trans_type == 'Amount Received')
-                        @php
-                            $totalCredit += $row->amount + $itemTotal;
-                        @endphp
-                        ₹ {{ number_format($row->amount + $itemTotal, 2) }}
+                <td class="px-3 py-2">
+                    @if(!empty($items))
+                        <div class="flex flex-col gap-1">
+                            @foreach($items as $item)
+                                <div class="text-xs font-medium text-gray-900 capitalize">
+                                    {{ $item['item_name'] ?? 'N/A' }}
+                                </div>
+                            @endforeach
+                        </div>
+                    @else
+                        <span class="text-xs text-zoho-muted">—</span>
                     @endif
                 </td>
-                <td class="p-2">
-                    ₹ {{ number_format($totalCredit - $totalDebit, 2) }}
+                <td class="px-3 py-2">
+                    @if(!empty($items))
+                        <div class="flex flex-col gap-1">
+                            @foreach($items as $item)
+                                <div class="text-xs font-medium text-gray-700">
+                                    {{ number_format((float) ($item['item_quantity'] ?? 0), 2) }}
+                                </div>
+                            @endforeach
+                        </div>
+                    @else
+                        <span class="text-xs text-zoho-muted">—</span>
+                    @endif
                 </td>
-                <td class="p-2">
+                <td class="px-3 py-2 text-xs text-gray-600">
+                    @if($row->bill_no || $row->payment_method)
+                        <div class="flex flex-col gap-0.5">
+                            @if($row->bill_no)<span>Bill: {{ $row->bill_no }}</span>@endif
+                            @if($row->payment_method)<span>{{ $row->payment_method }}</span>@endif
+                        </div>
+                    @else
+                        <span class="text-zoho-muted">—</span>
+                    @endif
+                </td>
+                <td class="px-3 py-2 text-right text-rose-600 whitespace-nowrap">
+                    @if(($row->debit ?? 0) > 0)
+                        ₹ {{ number_format($row->debit, 2) }}
+                    @endif
+                </td>
+                <td class="px-3 py-2 text-right text-emerald-600 whitespace-nowrap">
+                    @if(($row->credit ?? 0) > 0)
+                        ₹ {{ number_format($row->credit, 2) }}
+                    @endif
+                </td>
+                <td class="px-3 py-2 text-right font-medium text-gray-900 whitespace-nowrap">
+                    ₹ {{ number_format($row->running_balance, 2) }}
+                </td>
+                <td class="px-3 py-2 text-center whitespace-nowrap">
                     <span><x-button.edit wire:click="edit({{$row->id}})"/></span>
                     <span><x-button.delete wire:click="getDelete({{$row->id}})"/></span>
                 </td>
             </tr>
-        @endforeach
+        @empty
+            <tr>
+                <td colspan="10" class="px-3 py-8 text-center text-xs text-zoho-muted">No transactions found.</td>
+            </tr>
+        @endforelse
 
-        <tr class="border-t font-lex font-semibold tracking-wider">
-            <td class="p-2" colspan="5">Total Balance</td>
-            <td class="p-2 text-green-500">
-                ₹ {{ number_format($totalCredit - $totalDebit, 2) }}
+        <tr class="border-t bg-gray-50 text-sm font-semibold">
+            <td class="px-3 py-2.5" colspan="6">
+                Filter totals
+                <span class="font-normal text-xs text-zoho-muted ml-1">(all matched rows, not only this page)</span>
             </td>
-            <td class="p-2">
-                &nbsp;
+            <td class="px-3 py-2.5 text-right text-rose-600">₹ {{ number_format($filterTotals['totalDebit'], 2) }}</td>
+            <td class="px-3 py-2.5 text-right text-emerald-600">₹ {{ number_format($filterTotals['totalCredit'], 2) }}</td>
+            <td class="px-3 py-2.5 text-right text-gray-900">₹ {{ number_format($filterTotals['balance'], 2) }}</td>
+            <td class="px-3 py-2.5"></td>
+        </tr>
+        <tr class="bg-white text-sm">
+            <td class="px-3 py-2.5" colspan="6">
+                <span class="font-semibold text-gray-900">Party closing balance</span>
+                <span class="text-xs text-zoho-muted ml-1">(all active transactions)</span>
             </td>
+            <td class="px-3 py-2.5 text-right text-rose-600">₹ {{ number_format($partyTotals['totalDebit'], 2) }}</td>
+            <td class="px-3 py-2.5 text-right text-emerald-600">₹ {{ number_format($partyTotals['totalCredit'], 2) }}</td>
+            <td class="px-3 py-2.5 text-right font-semibold {{ $partyTotals['balance'] < 0 ? 'text-rose-600' : 'text-emerald-600' }}">
+                ₹ {{ number_format($partyTotals['balance'], 2) }}
+            </td>
+            <td class="px-3 py-2.5"></td>
         </tr>
     </x-table.temp>
     <x-modal.delete/>

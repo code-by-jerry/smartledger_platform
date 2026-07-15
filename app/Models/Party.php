@@ -5,17 +5,33 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Party extends Model
 {
     use HasFactory;
 
     protected $table = 'parties';
-    protected $primaryKey = 'id';
+
     protected $guarded = [];
 
-    public function trans(): BelongsTo
+    public function user(): BelongsTo
     {
-        return $this->belongsTo(Transaction::class);
+        return $this->belongsTo(User::class);
+    }
+
+    public function transactions(): HasMany
+    {
+        return $this->hasMany(Transaction::class);
+    }
+
+    public function scopeOwnedBy($query, ?int $userId = null)
+    {
+        return $query->where('user_id', $userId ?? auth()->id());
+    }
+
+    public function belongsToUser(?int $userId = null): bool
+    {
+        return (int) $this->user_id === (int) ($userId ?? auth()->id());
     }
 }

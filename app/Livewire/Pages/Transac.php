@@ -5,10 +5,12 @@ namespace App\Livewire\Pages;
 use App\Exports\TransactionsExport;
 use App\Imports\TransactionsImport;
 use App\Models\Party;
+use App\Models\Product;
 use App\Models\Transaction;
 use App\Models\TransType;
+use App\Services\BalanceService;
+use App\Services\InventoryService;
 use Carbon\Carbon;
-use Barryvdh\DomPDF\Facade\Pdf;
 use Livewire\Component;
 use Livewire\Features\SupportFileUploads\WithFileUploads;
 use Livewire\WithPagination;
@@ -16,108 +18,102 @@ use Maatwebsite\Excel\Facades\Excel;
 
 class Transac extends Component
 {
-//    use WithPagination;
-    use withPagination;
+    use WithPagination;
     use WithFileUploads;
 
     public $file;
     public $showEditModal = false;
     public bool $showDeleteModal = false;
     public $vid;
-    public $party_id = '';      // Refers to 'party_id' from the table, might relate to the party's primary key
-    public $trans_type = 'Item Out';    // Refers to 'trans_type' (e.g., 'Pay' or 'Receive')
-    public $desc = '';          // Refers to 'desc' (description of the transaction)
-    public $date = '';          // Refers to 'date' (transaction date)
-    public $image = '';         // Refers to 'image' (could be a file path or base64 encoded image)
-    public $dateFilter = 'all'; // Default option
+    public $party_id = '';
+    public $trans_type = 'Item Out';
+    public $desc = '';
+    public $date = '';
+    public $image = '';
+    public $bill_no = '';
+    public $payment_method = '';
+    public $dateFilter = 'all';
     public $start_date;
     public $end_date;
-
     public $active_id = true;
     public $party_type = true;
     public $items = [];
     public $grandTotal = 0;
     public $amount = 0;
     public $searchTerm = '';
-
-//    public $list;
+    public $party;
+    public $transaction_type;
 
     public function rules(): array
     {
         return [
-            'party_id' => 'nullable|exists:parties,id',
-            'trans_type' => 'required|string|in:Pay,Receive',
-            'desc' => 'nullable|string', // Description can be null or a string
-            'date' => 'required|date', // Ensure the date is a valid date
-            'image' => 'nullable|mimes:jpeg,png,jpg,gif,svg', // Validation for image file types
-            'amount' => 'required|numeric|min:0', // Ensure the amount is a positive number (no negative transactions)
-            'active_id' => 'nullable|boolean', // Assuming is_active is a boolean flag, can be true or false
+            'party_id' => 'required|exists:parties,id',
+            'trans_type' => 'required|string|in:Item Out,Amount Received,Item In,Amount Paid',
+            'desc' => 'nullable|string',
+            'date' => 'required|date',
+            'image' => 'nullable',
+            'bill_no' => 'nullable|string|max:50',
+            'payment_method' => 'nullable|string|max:50',
+            'amount' => 'required|numeric|min:0',
+            'active_id' => 'nullable|boolean',
             'start_date' => 'nullable|date',
             'end_date' => 'nullable|date|after_or_equal:start_date',
             'items' => 'nullable|array',
-            'items.*.item_no' => 'required|string|max:255',
-            'items.*.item_name' => 'required|string|max:255',
-            'items.*.item_quantity' => 'required|integer|min:1',
-            'items.*.item_price' => 'required|numeric|min:0',
-        ];
-    }
-
-    public function messages()
-    {
-        return [
-            'party_id.exists' => 'The selected party is invalid.',
-            'trans_type.required' => ':attribute is required.',
-            'trans_type.in' => ':attribute must be either "Pay" or "Receive".',
-            'desc.string' => ':attribute must be a string.',
-            'date.required' => ':attribute is required.',
-            'date.date' => ':attribute must be a valid date.',
-            'image.mimes' => ':attribute must be an image file (jpeg, png, jpg, gif, svg).',
-            'amount.required' => ':attribute is required.',
-            'amount.numeric' => ':attribute must be a numeric value.',
-            'amount.min' => ':attribute must be a positive number.',
-            'active_id.boolean' => ':attribute must be true or false.',
+            'items.*.product_id' => 'nullable|exists:products,id',
+            'items.*.item_name' => 'nullable|string|max:255',
+            'items.*.item_quantity' => 'nullable|numeric|min:0',
+            'items.*.item_price' => 'nullable|numeric|min:0',
         ];
     }
 
     public function validationAttributes()
     {
         return [
-            'party_id' => 'Party ID',
-            'trans_type' => 'Transac Type',
+            'party_id' => 'Party',
+            'trans_type' => 'Transaction Type',
             'desc' => 'Description',
             'date' => 'Date',
             'image' => 'Image',
+            'bill_no' => 'Bill No',
+            'payment_method' => 'Payment Method',
             'amount' => 'Amount',
             'active_id' => 'Active Status',
         ];
     }
 
-    public $party;
-    public $transaction_type;
-
     public function mount($id)
     {
         $this->party_id = $id;
-        $this->party = Party::find($this->party_id);
-//        $this->party_type = $this->party->party_type ?? 'unknown';
+        $this->party = Party::ownedBy()->findOrFail($this->party_id);
         $this->transaction_type = TransType::all();
-        
-        // Ensure party_id is always set
-        if (!$this->party_id) {
-            throw new \Exception('Party ID is required');
-        }
+        $this->date = now()->format('Y-m-d');
+        // Supplier default: purchase; Customer default: sale
+        $this->trans_type = ((int) $this->party->party_type === 2) ? 'Item In' : 'Item Out';
     }
 
     public function addItem()
     {
         $this->items[] = [
+            'product_id' => '',
             'item_no' => '',
             'item_name' => '',
-            'item_quantity' => 0,
+            'item_quantity' => 1,
             'item_price' => 0.00,
             'item_total' => 0.00,
         ];
+    }
 
+    public function updatedItems($value, $key)
+    {
+        // When product selected: items.0.product_id
+        if (str_ends_with($key, 'product_id') && $value) {
+            $index = (int) explode('.', $key)[0];
+            $product = Product::ownedBy()->find($value);
+            if ($product && isset($this->items[$index])) {
+                $this->items[$index]['item_name'] = $product->name;
+                $this->items[$index]['item_price'] = (float) $product->sale_price;
+            }
+        }
     }
 
     public function removeItem($index)
@@ -133,50 +129,53 @@ class Transac extends Component
 
     public function getSave()
     {
-        if ($this->amount != '') {
-            if ($this->vid == "") {
-                Transaction::create([
-                    'party_id' => $this->party_id,
-                    'trans_type' => $this->trans_type,
-                    'desc' => $this->desc ?: '-',
-                    'date' => $this->date ? Carbon::parse($this->date) : Carbon::now(),
-                    'amount' => $this->amount,
-                    'items' => json_encode($this->items),
-                    'active_id' => $this->active_id ?? 1,
-                    'image' => $this->image ?? null,
-                ]);
-                $message = "Saved";
-            } else {
-                $obj = Transaction::find($this->vid);
-                $obj->party_id = $this->party_id;
-                $obj->trans_type = $this->trans_type;
-                $obj->desc = $this->desc ?: '-';
-                $obj->date = $this->date ? Carbon::parse($this->date) : Carbon::now();
-                $obj->amount = $this->amount;
-                $obj->items = json_encode($this->items);
-                $obj->active_id = $this->active_id ?? 1;
-                $obj->image = $this->image ?? null;
-                $obj->save();
-                $message = "Updated";
+        $this->validate();
+
+        Party::ownedBy()->findOrFail($this->party_id);
+
+        if (! BalanceService::hasLineItems($this->trans_type)) {
+            $this->items = [];
+        }
+
+        $payload = [
+            'party_id' => $this->party_id,
+            'trans_type' => $this->trans_type,
+            'desc' => $this->desc ?: '-',
+            'date' => $this->date ? Carbon::parse($this->date) : Carbon::now(),
+            'amount' => $this->amount,
+            'bill_no' => $this->bill_no ?: null,
+            'payment_method' => $this->payment_method ?: null,
+            'items' => json_encode($this->items),
+            'active_id' => $this->active_id ? 1 : 0,
+        ];
+
+        if ($this->vid == '') {
+            if ($this->image && ! is_string($this->image)) {
+                $payload['image'] = $this->image->store('transactions', 'public');
+            }
+            $obj = Transaction::create($payload);
+            $obj->load('party');
+            InventoryService::applyTransactionStock($obj);
+            $message = 'Saved';
+        } else {
+            $obj = Transaction::where('id', $this->vid)
+                ->whereHas('party', fn ($q) => $q->ownedBy())
+                ->firstOrFail();
+
+            if ($this->image && ! is_string($this->image)) {
+                $payload['image'] = $this->image->store('transactions', 'public');
             }
 
-            $this->dispatch('notify', ...['type' => 'success', 'content' => $message . ' Successfully']);
+            $obj->update($payload);
+            $obj->refresh()->load('party');
+            InventoryService::applyTransactionStock($obj);
+            $message = 'Updated';
         }
-        session()->flash('success', '"' . $this->trans_type . '" has been ' . $message . ' .');
-        
-        // Close modal first
-        $this->showEditModal = false;
-        
-        // Clear fields but preserve party_id
-        $this->clearFields();
-//        if ($this->party_type == 1) {
-//            return $this->redirect(route('customer.page'));
-//        } elseif($this->party_type == 2) {
-//            return $this->redirect(route('supplier.page'));
-//        } else {
-//            return $this->redirect(route('dashboard'));
-//        }
 
+        $this->dispatch('notify', ...['type' => 'success', 'content' => $message . ' Successfully']);
+        session()->flash('success', '"' . $this->trans_type . '" has been ' . $message . '.');
+        $this->showEditModal = false;
+        $this->clearFields();
     }
 
     public function edit($id): void
@@ -188,38 +187,46 @@ class Transac extends Component
 
     public function getObj($id)
     {
-        if ($id) {
-            $obj = Transaction::find($id);
-            if ($obj) {
-                $this->vid = $obj->id;
-                $this->party_id = $obj->party_id;
-                $this->trans_type = $obj->trans_type;
-                $this->desc = $obj->desc;
-                $this->date = $obj->date;
-                $this->items = json_decode($obj->items, true) ?? [];
-                $this->image = $obj->image ? Carbon::parse($this->date) : Carbon::now();
-                $this->amount = $obj->amount;
-                $this->active_id = $obj->active_id;
-                return $obj;
-            }
+        if (! $id) {
+            return null;
         }
-        return null;
+
+        $obj = Transaction::where('id', $id)
+            ->whereHas('party', fn ($q) => $q->ownedBy())
+            ->first();
+
+        if (! $obj) {
+            return null;
+        }
+
+        $this->vid = $obj->id;
+        $this->party_id = $obj->party_id;
+        $this->trans_type = $obj->trans_type;
+        $this->desc = $obj->desc;
+        $this->date = $obj->date ? Carbon::parse($obj->date)->format('Y-m-d') : '';
+        $this->items = json_decode($obj->items, true) ?? [];
+        $this->image = $obj->image;
+        $this->bill_no = $obj->bill_no;
+        $this->payment_method = $obj->payment_method;
+        $this->amount = $obj->amount;
+        $this->active_id = $obj->active_id;
+
+        return $obj;
     }
 
-#region[Clear-Fields]
     public function clearFields(): void
     {
         $this->vid = '';
-        // Don't clear party_id as it's needed for PDF route generation
         $this->desc = '';
-        $this->date = '';
+        $this->date = now()->format('Y-m-d');
         $this->image = '';
+        $this->bill_no = '';
+        $this->payment_method = '';
         $this->amount = '';
         $this->active_id = 1;
         $this->items = [];
+        $this->trans_type = ((int) ($this->party->party_type ?? 1) === 2) ? 'Item In' : 'Item Out';
     }
-
-#endregion
 
     public function getDelete($id)
     {
@@ -233,17 +240,29 @@ class Transac extends Component
     public function trashData()
     {
         if ($this->vid) {
-            $obj = $this->getObj($this->vid);
+            $obj = Transaction::where('id', $this->vid)
+                ->whereHas('party', fn ($q) => $q->ownedBy())
+                ->firstOrFail();
+            InventoryService::reverseTransactionStock($obj);
             $obj->delete();
             $this->showDeleteModal = false;
             $this->clearFields();
         }
     }
 
-
     public function applyDateFilter()
     {
-        $this->render();
+        $this->resetPage();
+    }
+
+    public function updatedSearchTerm()
+    {
+        $this->resetPage();
+    }
+
+    public function updatedDateFilter()
+    {
+        $this->resetPage();
     }
 
     public function import()
@@ -252,16 +271,18 @@ class Transac extends Component
             'file' => 'required|mimes:xlsx,csv',
         ]);
 
+        Party::ownedBy()->findOrFail($this->party_id);
         Excel::import(new TransactionsImport, $this->file->getRealPath());
-
         session()->flash('message', 'Transactions imported successfully!');
     }
 
     public function export()
     {
-        $transactions = Transaction::where('party_id', $this->party_id)
-            ->where('active_id', true)
+        Party::ownedBy()->findOrFail($this->party_id);
+
+        $transactions = $this->filteredQuery()
             ->orderBy('date', 'asc')
+            ->orderBy('id', 'asc')
             ->get();
 
         $fileName = 'transactions_' . now()->format('Y_m_d_H_i_s') . '.xlsx';
@@ -269,7 +290,7 @@ class Transac extends Component
         return Excel::download(new TransactionsExport($transactions), $fileName);
     }
 
-    public function render()
+    protected function filteredQuery()
     {
         $query = Transaction::where('party_id', $this->party_id)
             ->where('active_id', true);
@@ -278,6 +299,8 @@ class Transac extends Component
             $query->where(function ($query) {
                 $query->where('trans_type', 'like', '%' . $this->searchTerm . '%')
                     ->orWhere('desc', 'like', '%' . $this->searchTerm . '%')
+                    ->orWhere('bill_no', 'like', '%' . $this->searchTerm . '%')
+                    ->orWhere('payment_method', 'like', '%' . $this->searchTerm . '%')
                     ->orWhere('date', 'like', '%' . $this->searchTerm . '%')
                     ->orWhere('amount', 'like', '%' . $this->searchTerm . '%');
             });
@@ -313,26 +336,48 @@ class Transac extends Component
             }
         }
 
-        // Paginate the result
-        $list = $query->orderBy('date', 'asc')->paginate(10)->withQueryString();
-
-        $list->getCollection()->transform(function ($transaction) {
-            $items = json_decode($transaction->items, true) ?? [];
-            $itemTotal = 0;
-
-            foreach ($items as $item) {
-                $itemTotal += ($item['item_quantity'] ?? 0) * ($item['item_price'] ?? 0);
-            }
-
-            $transaction->item_total = $itemTotal;
-            return $transaction;
-        });
-
-
-        return view('livewire.pages.transac')->layout('layouts.web')->with([
-            'party' => Party::find($this->party_id) ?: new Party(),
-            'list' => $list,
-        ]);
+        return $query;
     }
 
+    public function render()
+    {
+        $party = Party::ownedBy()->findOrFail($this->party_id);
+
+        $allActive = Transaction::where('party_id', $this->party_id)
+            ->where('active_id', true)
+            ->orderBy('date', 'asc')
+            ->orderBy('id', 'asc')
+            ->get();
+
+        $partyTotals = BalanceService::summarize($allActive);
+
+        $allFiltered = $this->filteredQuery()
+            ->orderBy('date', 'asc')
+            ->orderBy('id', 'asc')
+            ->get();
+
+        $filterTotals = BalanceService::summarize($allFiltered);
+
+        $list = $this->filteredQuery()
+            ->orderBy('date', 'asc')
+            ->orderBy('id', 'asc')
+            ->paginate(10)
+            ->withQueryString();
+
+        $offset = ($list->currentPage() - 1) * $list->perPage();
+        $priorOnFilter = $allFiltered->take($offset);
+        $openingBalance = BalanceService::summarize($priorOnFilter)['balance'];
+
+        $pageRows = BalanceService::withRunningBalances($list->getCollection(), $openingBalance);
+        $list->setCollection($pageRows);
+
+        return view('livewire.pages.transac')->layout('layouts.web')->with([
+            'party' => $party,
+            'list' => $list,
+            'products' => Product::ownedBy()->where('is_active', true)->orderBy('name')->get(),
+            'openingBalance' => $openingBalance,
+            'filterTotals' => $filterTotals,
+            'partyTotals' => $partyTotals,
+        ]);
+    }
 }

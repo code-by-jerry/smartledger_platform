@@ -3,9 +3,11 @@
 namespace App\Livewire\Pages;
 
 use App\Models\Party;
-use Livewire\Component;
+use App\Models\Product;
 use App\Models\Transaction;
-use Illuminate\Support\Facades\Auth;
+use App\Services\AgingService;
+use App\Services\BalanceService;
+use Livewire\Component;
 
 class Dashboard extends Component
 {
@@ -34,23 +36,29 @@ class Dashboard extends Component
         $totalTransactions = $allTransactions->count();
         $totalAmount = $allTransactions->sum('amount');
         $totalReceived = $allTransactions->where('trans_type', 'Amount Received')->sum('amount');
+        $totalPaid = $allTransactions->where('trans_type', 'Amount Paid')->sum('amount');
         $totalDisbursed = $allTransactions->where('trans_type', 'Item Out')->sum('amount');
+        $totalPurchased = $allTransactions->where('trans_type', 'Item In')->sum('amount');
         $averageTransaction = $totalTransactions ? $totalAmount / $totalTransactions : 0;
 
         $transactionTypeCounts = [
-            'Amount Received' => $allTransactions->where('trans_type', 'Amount Received')->count(),
             'Item Out' => $allTransactions->where('trans_type', 'Item Out')->count(),
+            'Amount Received' => $allTransactions->where('trans_type', 'Amount Received')->count(),
+            'Item In' => $allTransactions->where('trans_type', 'Item In')->count(),
+            'Amount Paid' => $allTransactions->where('trans_type', 'Amount Paid')->count(),
         ];
 
         $transactionTypeAmounts = [
-            'Amount Received' => $allTransactions->where('trans_type', 'Amount Received')->sum('amount'),
             'Item Out' => $allTransactions->where('trans_type', 'Item Out')->sum('amount'),
+            'Amount Received' => $allTransactions->where('trans_type', 'Amount Received')->sum('amount'),
+            'Item In' => $allTransactions->where('trans_type', 'Item In')->sum('amount'),
+            'Amount Paid' => $allTransactions->where('trans_type', 'Amount Paid')->sum('amount'),
         ];
 
         $monthlyData = collect();
         for ($i = 5; $i >= 0; $i--) {
             $date = now()->subMonths($i);
-            $monthlyTransactions = $allTransactions->filter(fn($transaction) =>
+            $monthlyTransactions = $allTransactions->filter(fn ($transaction) =>
                 $transaction->created_at->year === $date->year &&
                 $transaction->created_at->month === $date->month
             );
@@ -65,49 +73,17 @@ class Dashboard extends Component
         $transactionGroups = $allTransactions->groupBy('party_id');
 
         $customers = $customers->map(function ($customer) use ($transactionGroups) {
-            $transactions = $transactionGroups->get($customer->id, collect());
-            $totalCredit = 0;
-            $totalDebit = 0;
-
-            foreach ($transactions as $transaction) {
-                $items = json_decode($transaction->items, true) ?? [];
-                $itemTotal = array_sum(array_map(fn($item) => ($item['item_quantity'] ?? 0) * ($item['item_price'] ?? 0), $items));
-
-                if ($transaction->trans_type === 'Amount Received') {
-                    $totalCredit += $transaction->amount + $itemTotal;
-                } elseif ($transaction->trans_type === 'Item Out') {
-                    $totalDebit += $transaction->amount + $itemTotal;
-                }
-            }
-
-            $customer->totalCredit = $totalCredit;
-            $customer->totalDebit = $totalDebit;
-            $customer->balance = $totalCredit - $totalDebit;
-
-            return $customer;
+            return BalanceService::applyToParty(
+                $customer,
+                $transactionGroups->get($customer->id, collect())
+            );
         });
 
         $suppliers = $suppliers->map(function ($supplier) use ($transactionGroups) {
-            $transactions = $transactionGroups->get($supplier->id, collect());
-            $totalCredit = 0;
-            $totalDebit = 0;
-
-            foreach ($transactions as $transaction) {
-                $items = json_decode($transaction->items, true) ?? [];
-                $itemTotal = array_sum(array_map(fn($item) => ($item['item_quantity'] ?? 0) * ($item['item_price'] ?? 0), $items));
-
-                if ($transaction->trans_type === 'Amount Received') {
-                    $totalCredit += $transaction->amount + $itemTotal;
-                } elseif ($transaction->trans_type === 'Item Out') {
-                    $totalDebit += $transaction->amount + $itemTotal;
-                }
-            }
-
-            $supplier->totalCredit = $totalCredit;
-            $supplier->totalDebit = $totalDebit;
-            $supplier->balance = $totalCredit - $totalDebit;
-
-            return $supplier;
+            return BalanceService::applyToParty(
+                $supplier,
+                $transactionGroups->get($supplier->id, collect())
+            );
         });
 
         $customerBalance = $customers->sum('balance');
@@ -121,6 +97,13 @@ class Dashboard extends Component
         $topCustomers = $customers->sortByDesc('balance')->take(5);
         $topSuppliers = $suppliers->sortByDesc('balance')->take(5);
 
+        $aging = AgingService::forUser($userId, 1);
+        $productCount = Product::ownedBy($userId)->where('is_active', true)->count();
+        $lowStockCount = Product::ownedBy($userId)
+            ->where('is_active', true)
+            ->whereColumn('stock_qty', '<=', 'low_stock_alert')
+            ->count();
+
         return view('livewire.pages.dashboard')->layout('layouts.web')->with([
             'customers' => $customers,
             'suppliers' => $suppliers,
@@ -129,7 +112,9 @@ class Dashboard extends Component
             'totalTransactions' => $totalTransactions,
             'totalAmount' => $totalAmount,
             'totalReceived' => $totalReceived,
+            'totalPaid' => $totalPaid,
             'totalDisbursed' => $totalDisbursed,
+            'totalPurchased' => $totalPurchased,
             'averageTransaction' => $averageTransaction,
             'customerReceivable' => $customerReceivable,
             'customerPayable' => $customerPayable,
@@ -141,6 +126,9 @@ class Dashboard extends Component
             'transactionTypeAmounts' => $transactionTypeAmounts,
             'topCustomers' => $topCustomers,
             'topSuppliers' => $topSuppliers,
+            'agingTotals' => $aging['totals'],
+            'productCount' => $productCount,
+            'lowStockCount' => $lowStockCount,
         ]);
     }
 }

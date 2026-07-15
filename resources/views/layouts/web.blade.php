@@ -9,7 +9,7 @@
 
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
+        <link href="https://fonts.bunny.net/css?family=inter:400,500,600,700&display=swap" rel="stylesheet" />
 
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -17,19 +17,17 @@
         <!-- Styles -->
         @livewireStyles
     </head>
-    <body class="font-sans antialiased">
-    <div class="flex flex-col h-screen"
-         x-data="{ sidebarOpen: true, dateFilter: 'Custom Range', startDate: '', endDate: '' }">
-        <div class="flex flex-1">
-            <!-- Sidebar -->
+    <body class="font-sans antialiased text-sm text-gray-800 bg-zoho-surface" x-data="{ sidebarOpen: true }">
+        <div class="flex h-screen overflow-hidden">
             <x-menu.sidemenu />
 
-            <div class="h-screen overflow-y-auto flex-1 p-6" x-data="{ showFilter: false, startDate: '', endDate: '' }">
-                <!-- Top Navbar -->
-                {{$slot}}
+            <div class="flex-1 min-w-0 h-screen overflow-y-auto relative z-0"
+                 x-data="{ showFilter: false, startDate: '', endDate: '' }">
+                <main class="p-3 sm:p-4 lg:p-5">
+                    {{ $slot }}
+                </main>
             </div>
         </div>
-    </div>
 
         @stack('modals')
 

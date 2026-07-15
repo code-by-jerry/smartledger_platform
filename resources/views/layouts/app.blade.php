@@ -27,7 +27,7 @@
                 <x-menu.side-menu />
 
                 <!-- Page Content -->
-                <main {{$attributes}} class=" @if (\Route::current()->getName() == 'dashboard') bg-[#F8F8FF] @else bg-white @endif  print:bg-white sm:p-5 p-2 ">
+                <main {{$attributes}} class="bg-zoho-surface print:bg-white sm:p-4 p-3">
                     {{ $slot }}
                 </main>
 

@@ -1,5 +1,5 @@
 @props([
-    'hover' => 'hover:bg-yellow-50'
+    'hover' => 'hover:bg-gray-50'
 ])
 
 <tr {{$attributes->merge(['class' => $hover])}}>

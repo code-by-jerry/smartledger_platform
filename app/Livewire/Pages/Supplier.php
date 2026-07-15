@@ -2,15 +2,16 @@
 
 namespace App\Livewire\Pages;
 
+use App\Exports\SupplierExport;
 use App\Models\Party;
-use App\Models\Transaction;
+use App\Services\BalanceService;
 use Carbon\Carbon;
 use Livewire\Component;
 use Livewire\WithPagination;
+use Maatwebsite\Excel\Facades\Excel;
 
 class Supplier extends Component
 {
-
     use WithPagination;
 
     public $showEditModal = false;
@@ -19,35 +20,26 @@ class Supplier extends Component
     public $party_type = 2;
     public $name = '';
     public $phone = '';
+    public $email = '';
+    public $adrs_1 = '';
+    public $gstin = '';
     public $other = '';
     public $is_active = true;
     public $search = '';
     public $start_date;
     public $end_date;
 
-    #region[rules]
     public function rules(): array
     {
         return [
-            'party_type' => 'required|string',
-            'name' => 'required|string,name',
-            'phone' => 'nullable|string',
-            'other' => 'nullable|string',
+            'party_type' => 'required|in:1,2',
+            'name' => 'required|string|max:255',
+            'phone' => 'nullable|string|max:20',
+            'email' => 'nullable|email|max:255',
+            'adrs_1' => 'nullable|string|max:500',
+            'gstin' => 'nullable|string|max:20',
+            'other' => 'nullable|string|max:50',
             'is_active' => 'nullable|boolean',
-        ];
-    }
-
-    public $transaction_id;
-    public $amount;
-
-    public function messages()
-    {
-        return [
-            'party_type.required' => ':attribute is required.',
-            'name.required' => ':attribute is required.',
-            'phone.nullable' => ':attribute is required.',
-            'other.nullable' => ':attribute is required.',
-            'is_active.boolean' => ':attribute must be true or false.',
         ];
     }
 
@@ -56,13 +48,14 @@ class Supplier extends Component
         return [
             'party_type' => 'Party Type',
             'name' => 'Name',
+            'phone' => 'Phone',
+            'email' => 'Email',
+            'adrs_1' => 'Address',
+            'gstin' => 'GSTIN',
             'other' => 'Status',
             'is_active' => 'Active Status',
         ];
     }
-
-    #endregion
-
 
     public function save()
     {
@@ -71,40 +64,37 @@ class Supplier extends Component
 
     public function getSave()
     {
-        if ($this->name != '') {
+        $this->validate();
 
-            if ($this->other == 'Closed') {
-                $this->is_active = 0;
-            }
-
-            if ($this->vid == "") {
-                Party::create([
-                    'party_type' => $this->party_type,
-                    'name' => $this->name,
-                    'phone' => $this->phone ?: '-',
-                    'other' => $this->other ?: 'New',
-                    'user_id' => auth()->id(),
-                    'is_active' => $this->is_active ?: 1,
-                ]);
-                $message = "Saved";
-            } else {
-                $obj = Party::find($this->vid);
-                $obj->party_type = $this->party_type;
-                $obj->name = $this->name;
-                $obj->phone = $this->phone;
-                $obj->other = $this->other;
-                $obj->user_id = auth()->id();
-                $obj->is_active = $this->is_active;
-                $obj->save();
-                $message = "Updated";
-            }
-
-            $this->dispatch('notify', ...['type' => 'success', 'content' => $message . ' Successfully']);
+        if ($this->other == 'Closed') {
+            $this->is_active = 0;
         }
+
+        $payload = [
+            'party_type' => $this->party_type,
+            'name' => $this->name,
+            'phone' => $this->phone ?: null,
+            'email' => $this->email ?: null,
+            'adrs_1' => $this->adrs_1 ?: null,
+            'gstin' => $this->gstin ?: null,
+            'other' => $this->other ?: 'New',
+            'user_id' => auth()->id(),
+            'is_active' => $this->is_active ? 1 : 0,
+        ];
+
+        if ($this->vid == '') {
+            Party::create($payload);
+            $message = 'Saved';
+        } else {
+            $obj = Party::ownedBy()->findOrFail($this->vid);
+            $obj->update($payload);
+            $message = 'Updated';
+        }
+
+        $this->dispatch('notify', ...['type' => 'success', 'content' => $message . ' Successfully']);
         $this->clearFields();
         $this->showEditModal = false;
     }
-
 
     public function edit($id): void
     {
@@ -115,33 +105,40 @@ class Supplier extends Component
 
     public function getObj($id)
     {
-        if ($id) {
-            $obj = Party::find($id);
-            if ($obj) {
-                $this->vid = $obj->id;
-                $this->party_type = $obj->party_type;
-                $this->name = $obj->name;
-                $this->phone = $obj->phone;
-                $this->other = $obj->other;
-                $this->is_active = $obj->is_active;
-                return $obj;
-            }
+        if (! $id) {
+            return null;
         }
-        return null;
+
+        $obj = Party::ownedBy()->find($id);
+        if (! $obj) {
+            return null;
+        }
+
+        $this->vid = $obj->id;
+        $this->party_type = $obj->party_type;
+        $this->name = $obj->name;
+        $this->phone = $obj->phone;
+        $this->email = $obj->email;
+        $this->adrs_1 = $obj->adrs_1;
+        $this->gstin = $obj->gstin;
+        $this->other = $obj->other;
+        $this->is_active = $obj->is_active;
+
+        return $obj;
     }
 
-    #region[Clear-Fields]
     public function clearFields(): void
     {
         $this->vid = '';
         $this->party_type = 2;
         $this->name = '';
         $this->phone = '';
+        $this->email = '';
+        $this->adrs_1 = '';
+        $this->gstin = '';
         $this->other = '';
         $this->is_active = true;
     }
-
-#endregion
 
     public function getDelete($id): void
     {
@@ -155,7 +152,7 @@ class Supplier extends Component
     public function trashData()
     {
         if ($this->vid) {
-            $obj = $this->getObj($this->vid);
+            $obj = Party::ownedBy()->findOrFail($this->vid);
             $obj->delete();
             $this->showDeleteModal = false;
             $this->clearFields();
@@ -174,9 +171,10 @@ class Supplier extends Component
 
     public function export()
     {
-        $query = Party::where('is_active', true)
+        $query = Party::ownedBy()
+            ->where('is_active', true)
             ->where('party_type', 2)
-            ->where('user_id', auth()->id())
+            ->with('transactions')
             ->get();
 
         $totalCreditSum = 0;
@@ -184,46 +182,23 @@ class Supplier extends Component
         $balanceSum = 0;
 
         foreach ($query as $party) {
-            $totalCredit = 0;
-            $totalDebit = 0;
-
-            $transactions = Transaction::where('party_id', $party->id)->get();
-            foreach ($transactions as $transaction) {
-                $items = json_decode($transaction->items, true) ?? [];
-                $itemTotal = 0;
-
-                foreach ($items as $item) {
-                    $itemTotal += ($item['item_quantity'] ?? 0) * ($item['item_price'] ?? 0);
-                }
-
-                if ($transaction->trans_type == 'Amount Received') {
-                    $totalCredit += $transaction->amount + $itemTotal;
-                } elseif ($transaction->trans_type == 'Item Out') {
-                    $totalDebit += $transaction->amount + $itemTotal;
-                }
-            }
-
-            $party->totalCredit = $totalCredit;
-            $party->totalDebit = $totalDebit;
-            $party->balance = $totalCredit - $totalDebit;
-
-            $totalCreditSum += $totalCredit;
-            $totalDebitSum += $totalDebit;
+            BalanceService::applyToParty($party, $party->transactions);
+            $totalCreditSum += $party->totalCredit;
+            $totalDebitSum += $party->totalDebit;
             $balanceSum += $party->balance;
         }
 
-        $fileName = 'customer_balances_' . now()->format('Y_m_d_H_i_s') . '.xlsx';
+        $fileName = 'supplier_balances_' . now()->format('Y_m_d_H_i_s') . '.xlsx';
 
-        return \Maatwebsite\Excel\Facades\Excel::download(
-            new \App\Exports\SupplierExport($query, $totalCreditSum, $totalDebitSum, $balanceSum),
+        return Excel::download(
+            new SupplierExport($query, $totalCreditSum, $totalDebitSum, $balanceSum),
             $fileName
         );
     }
 
     public function render()
     {
-        $query = Party::where('user_id', auth()->id())
-            ->where('party_type', 2);
+        $query = Party::ownedBy()->where('party_type', 2);
 
         if ($this->is_active === false) {
             $query->where('is_active', false);
@@ -235,8 +210,9 @@ class Supplier extends Component
             $query->where(function ($q) {
                 $q->where('name', 'like', '%' . $this->search . '%')
                     ->orWhere('phone', 'like', '%' . $this->search . '%')
-                    ->orWhere('other', 'like', '%' . $this->search . '%')
-                    ->orWhere('party_type', 'like', '%' . $this->search . '%');
+                    ->orWhere('email', 'like', '%' . $this->search . '%')
+                    ->orWhere('gstin', 'like', '%' . $this->search . '%')
+                    ->orWhere('other', 'like', '%' . $this->search . '%');
             });
         }
 
@@ -246,35 +222,19 @@ class Supplier extends Component
             $query->whereBetween('created_at', [$startDate, $endDate]);
         }
 
-        $list = $query->paginate(10);
+        $list = $query->with('transactions')->paginate(10);
+
         $totalCreditSum = 0;
         $totalDebitSum = 0;
         $balanceSum = 0;
 
         foreach ($list as $party) {
-            $totalCredit = 0;
-            $totalDebit = 0;
-            $transactions = Transaction::where('party_id', $party->id)->get();
-            foreach ($transactions as $transaction) {
-                $items = json_decode($transaction->items, true) ?? [];
-                $itemTotal = 0;
-                foreach ($items as $item) {
-                    $itemTotal += ($item['item_quantity'] ?? 0) * ($item['item_price'] ?? 0);
-                }
-                if ($transaction->trans_type == 'Amount Received') {
-                    $totalCredit += $transaction->amount + $itemTotal;
-                } elseif ($transaction->trans_type == 'Item Out') {
-                    $totalDebit += $transaction->amount + $itemTotal;
-                }
-            }
-            $party->totalCredit = $totalCredit;
-            $party->totalDebit = $totalDebit;
-            $party->balance = $totalCredit - $totalDebit;
-            $totalCreditSum += $totalCredit;
-            $totalDebitSum += $totalDebit;
+            BalanceService::applyToParty($party, $party->transactions);
+            $totalCreditSum += $party->totalCredit;
+            $totalDebitSum += $party->totalDebit;
             $balanceSum += $party->balance;
         }
-        // Return the view with the necessary data
+
         return view('livewire.pages.supplier')->layout('layouts.web')->with([
             'list' => $list,
             'totalCreditSum' => $totalCreditSum,
@@ -285,7 +245,6 @@ class Supplier extends Component
 
     public function toggleInactiveFilter()
     {
-        $this->is_active = !$this->is_active;
+        $this->is_active = ! $this->is_active;
     }
-
 }

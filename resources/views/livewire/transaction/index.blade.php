@@ -117,31 +117,31 @@
                 <div class="inline-block align-bottom bg-white rounded-3xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:align-middle sm:max-w-5xl sm:w-full" x-transition:enter="ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95" x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100" x-transition:leave="ease-in duration-200" x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100" x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95">
                     
                     <!-- Header with Progress -->
-                    <div class="bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 px-8 py-6">
-                        <div class="flex items-center justify-between mb-4">
-                            <div class="flex items-center space-x-4">
-                                <div class="w-12 h-12 bg-white bg-opacity-20 rounded-2xl flex items-center justify-center backdrop-blur-sm">
-                                    <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <div class="bg-white border-b border-zoho-border px-5 py-4">
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-9 h-9 bg-blue-50 rounded-md flex items-center justify-center">
+                                    <svg class="w-5 h-5 text-zoho-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
                                     </svg>
                                 </div>
                                 <div>
-                                    <h3 class="text-2xl font-bold text-white">
+                                    <h3 class="text-base font-semibold text-gray-900">
                                         {{ empty($vid) ? 'Create New Transaction' : 'Edit Transaction' }}
                                     </h3>
-                                    <p class="text-indigo-100 text-sm">Step <span x-text="currentStep"></span> of <span x-text="totalSteps"></span></p>
+                                    <p class="text-zoho-muted text-xs">Step <span x-text="currentStep"></span> of <span x-text="totalSteps"></span></p>
                                 </div>
                             </div>
-                            <button @click="showModal = false" class="text-white hover:text-gray-200 transition-colors p-2 rounded-xl hover:bg-white hover:bg-opacity-10">
-                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <button @click="showModal = false" class="text-gray-500 hover:text-gray-700 transition-colors p-1.5 rounded hover:bg-gray-100">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
                                 </svg>
                             </button>
                         </div>
                         
                         <!-- Progress Bar -->
-                        <div class="w-full bg-white bg-opacity-20 rounded-full h-2">
-                            <div class="bg-white h-2 rounded-full transition-all duration-300" :style="`width: ${(currentStep / totalSteps) * 100}%`"></div>
+                        <div class="w-full bg-gray-100 rounded-full h-1.5">
+                            <div class="bg-zoho-blue h-1.5 rounded-full transition-all duration-300" :style="`width: ${(currentStep / totalSteps) * 100}%`"></div>
                         </div>
                     </div>
                     
@@ -280,7 +280,7 @@
                         
                         <!-- Step 2: Items (Only for Item Out) -->
                         <div x-show="currentStep === 2 && $wire.trans_type === 'Item Out'" x-transition:enter="ease-out duration-300" x-transition:enter-start="opacity-0 transform translate-x-4" x-transition:enter-end="opacity-100 transform translate-x-0">
-                            <div class="bg-gradient-to-br from-indigo-50 to-purple-50 rounded-3xl p-8 border border-indigo-200">
+                            <div class="bg-gray-50 rounded-md p-5 border border-zoho-border">
                                 <div class="flex items-center justify-between mb-8">
                                     <div class="flex items-center space-x-4">
                                         <div class="w-12 h-12 bg-indigo-100 rounded-2xl flex items-center justify-center">
@@ -356,7 +356,7 @@
                                                 </tr>
                                             @endforeach
                                         </tbody>
-                                        <tfoot class="bg-gradient-to-r from-indigo-50 to-purple-50">
+                                        <tfoot class="bg-gray-50">
                                             <tr>
                                                 <td colspan="4" class="px-6 py-6 text-right text-xl font-bold text-gray-900">Grand Total:</td>
                                                 <td class="px-6 py-6 text-right text-2xl font-bold text-indigo-600">
@@ -404,9 +404,9 @@
                             </template>
                             
                             <button wire:click.prevent="getSave" 
-                                    class="px-8 py-3 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-2xl hover:from-indigo-700 hover:to-purple-700 transition-all duration-200 font-semibold text-lg shadow-lg hover:shadow-xl">
+                                    class="px-5 py-2 bg-zoho-blue text-white rounded-md hover:bg-blue-700 transition-colors font-medium text-sm shadow-sm">
                                 <span class="flex items-center">
-                                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
                                     </svg>
                                     {{ empty($vid) ? 'Create Transaction' : 'Update Transaction' }}
@@ -420,7 +420,7 @@
     </div>
 
     <!-- Party Information -->
-    <div class="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-lg p-4 md:p-6">
+    <div class="bg-white border border-zoho-border rounded-md p-4">
         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
                 <h2 class="text-xl font-bold text-gray-900 mb-2">{{ $party->name ?? 'Party Information' }}</h2>

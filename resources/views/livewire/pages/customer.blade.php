@@ -1,9 +1,9 @@
 <div>
-    <div class="bg-white p-4 shadow rounded-lg flex justify-between items-center mb-6">
+    <div class="bg-white px-3 py-2.5 border border-zoho-border rounded-md flex flex-col gap-3 sm:flex-row sm:justify-between sm:items-center mb-3">
         {{--        <h1 class="text-xl font-semibold ">Dashboard</h1>--}}
         <x-forms.head header="Customer"/>
         <!-- Search & Filter Container -->
-        <div class="flex items-center gap-4">
+        <div class="flex flex-wrap items-center gap-2">
             <!-- Search Bar -->
             <x-filter.search wire:model.live.debounce.300ms="search"/>
             <!-- Filter Button -->
@@ -51,35 +51,32 @@
         </x-slot>
 
         @foreach($list as $index=>$row)
-            <tr class="border-t font-lex font-semibold tracking-wider">
-                <td class="p-2"><a href="{{route('transaction.page',[$row->id])}}">{{$index+1}}</td>
-                <td class="p-2 inline-flex items-center">
-                    <div class="flex items-center gap-x-3">
-                        <div class="capitalize"><a href="{{route('transaction.page',[$row->id])}}">{{$row->name}}</a></div>
-                        <div class="inline-flex items-center text-xs pt-1 gap-x-2">
-                            <span class="text-gray-500 font-semibold">Cr:</span>
-                            <span class="{{ $row->totalCredit > 0 ? 'text-green-500' : 'text-gray-400' }} pl-2">
+            <tr class="border-t text-sm hover:bg-gray-50">
+                <td class="px-3 py-2"><a href="{{route('transaction.page',[$row->id])}}">{{$index+1}}</td>
+                <td class="px-3 py-2">
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-x-3 gap-y-1">
+                        <div class="capitalize font-medium"><a class="hover:text-zoho-blue" href="{{route('transaction.page',[$row->id])}}">{{$row->name}}</a></div>
+                        <div class="inline-flex items-center text-xs gap-x-2">
+                            <span class="text-zoho-muted font-medium">Cr:</span>
+                            <span class="{{ $row->totalCredit > 0 ? 'text-green-600' : 'text-gray-400' }}">
                               ₹ {{ number_format($row->totalCredit, 2) }}
                               </span>
                         </div>
-                        <div class="inline-flex items-center text-xs pt-1 gap-x-2">
-                            <span class="text-gray-500 font-semibold">Db:</span>
-                            <span class="{{ $row->totalDebit > 0 ? 'text-red-500' : 'text-gray-400' }} pl-2">
+                        <div class="inline-flex items-center text-xs gap-x-2">
+                            <span class="text-zoho-muted font-medium">Db:</span>
+                            <span class="{{ $row->totalDebit > 0 ? 'text-red-600' : 'text-gray-400' }}">
                              ₹ {{ number_format($row->totalDebit, 2) }}
                             </span>
                         </div>
                     </div>
                 </td>
-                <td class="p-2 text-green-500 text-left">
+                <td class="px-3 py-2 text-left">
                     <a href="{{route('transaction.page',[$row->id])}}">
-                        <span class="font-semibold
-                        @if($row->balance < 0)
-                                text-red-600
-                            @else @endif">
+                        <span class="font-semibold {{ $row->balance < 0 ? 'text-red-600' : 'text-green-600' }}">
                             ₹ {{ number_format($row->balance, 2) }}
                             </span>
                     </a></td>
-                <td class="p-2 text-left">
+                <td class="px-3 py-2 text-left">
                     <div class="">
 
                         <x-badge.pending-badge :status="$row->other" />
@@ -93,7 +90,7 @@
 {{--                        @endif--}}
                     </div>
                 </td>
-                <td class="p-2 text-center">
+                <td class="px-3 py-2 text-center">
                     <span><x-button.edit wire:click="edit({{$row->id}})"/></span>
                     <span><x-button.delete wire:click="getDelete({{$row->id}})"/></span>
                 </td>
@@ -113,10 +110,15 @@
                 </div>
                 <x-input.floating label="Name" wire:model="name"/>
                 @error('name')
-                <span class="text-red-600 text-xs font-lex">{{ $message }}</span>
+                <span class="text-red-600 text-xs">{{ $message }}</span>
                 @enderror
                 <x-input.floating label="Phone" wire:model="phone"/>
-                {{--                <x-input.floating label="Status" wire:model="other"/>--}}
+                <x-input.floating label="Email" wire:model="email"/>
+                @error('email')
+                <span class="text-red-600 text-xs">{{ $message }}</span>
+                @enderror
+                <x-input.floating label="Address" wire:model="adrs_1"/>
+                <x-input.floating label="GSTIN" wire:model="gstin"/>
                 <x-input.modal-select label="Status" wire:model="other">
                     <option value="New">New</option>
                     <option value="Pending">Pending</option>
@@ -127,7 +129,7 @@
     </x-forms.create>
 
     <div
-        class="fixed bottom-0 bg-white p-4 font-lex  shadow rounded-lg mt-4 max-w-max mb-4 flex items-center justify-start gap-x-6">
+        class="fixed bottom-0 bg-white p-3 text-xs border border-zoho-border rounded-md mt-4 max-w-max mb-4 flex items-center justify-start gap-x-6">
         <div class="inline-flex items-center ">
             <span class="text-gray-400 font-semibold">Total Balance : </span>
             <span class="font-semibold  text-blue-500 inline-flex items-center">

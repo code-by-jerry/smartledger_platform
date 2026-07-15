@@ -15,10 +15,20 @@ export default {
         extend: {
             fontFamily: {
                 sans: ['Inter', ...defaultTheme.fontFamily.sans],
-                roboto:["Roboto Condensed", "sans-serif"],
-                asul:["Asul", "sans-serif"],
-                merri:["Merriweather", "sans-serif"],
-                lex: ["Lexend", "sans-serif"]
+                // Aliases kept so legacy class names still resolve to Inter
+                roboto: ['Inter', ...defaultTheme.fontFamily.sans],
+                asul: ['Inter', ...defaultTheme.fontFamily.sans],
+                merri: ['Inter', ...defaultTheme.fontFamily.sans],
+                lex: ['Inter', ...defaultTheme.fontFamily.sans],
+            },
+            colors: {
+                zoho: {
+                    blue: '#2c7be5',
+                    sidebar: '#f8f9fb',
+                    border: '#e3e6eb',
+                    muted: '#6b7280',
+                    surface: '#f5f6f8',
+                },
             },
         },
     },

@@ -8,15 +8,15 @@
     <div class="w-full h-auto">
         <x-modal wire:model.defer="showEditModal" maxWidth="{{{$maxWidth}}}" >
             <div class="">
-                <div class="text-lg py-4 text-white bg-gradient-to-r from-blue-500 to-indigo-600 p-2 font-semibold rounded-t-md px-6">
+                <div class="text-sm py-3 px-5 font-semibold text-gray-900 bg-white border-b border-zoho-border rounded-t-md">
                     {{ empty($id) ? 'New Entry' : 'Edit Entry' }}
                 </div>
-                <div class="mt-5 px-6 ">
+                <div class="mt-4 px-5">
                     {{$slot}}
                 </div>
                 <div class="mb-1">&nbsp;</div>
             </div>
-            <div class="sm:px-6 px-3 py-3 bg-gray-100 text-right">
+            <div class="sm:px-5 px-3 py-3 bg-gray-50 border-t border-zoho-border text-right">
                 <div class="w-full flex justify-between gap-3">
                     <div class="py-2">
                         <label for="active_id" class="inline-flex relative items-center cursor-pointer">

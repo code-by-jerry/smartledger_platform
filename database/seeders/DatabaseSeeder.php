@@ -20,6 +20,8 @@ class DatabaseSeeder extends Seeder
             'name' => 'Admin',
             'email' => 'admin@admin.com',
             'password' => Hash::make('admin123'),
+            'is_admin' => true,
+            'email_verified_at' => now(),
         ]);
 
         $this->call(TransTypeSeeder::class);

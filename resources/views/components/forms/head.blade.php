@@ -1,1 +1,1 @@
-<h1 class="text-xl font-semibold font-mono">{{$header}}</h1>
+<h1 class="text-base font-semibold text-gray-900">{{$header}}</h1>

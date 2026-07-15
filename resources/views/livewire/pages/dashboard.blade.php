@@ -1,269 +1,306 @@
-{{--<x-layouts.master>--}}
-
-<div class="space-y-8">
+<div class="space-y-4">
     <!-- Header -->
-    <div class="bg-[#FCF8F0] p-8 rounded-[28px] mb-6 border border-[#E4DED3] shadow-[0_22px_70px_-40px_rgba(15,23,42,0.25)]">
-        <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-            <div>
-                <h1 class="text-3xl font-serif font-semibold text-slate-900">Dashboard Analytics</h1>
-                <p class="text-slate-600 mt-2 max-w-2xl">A clean business overview with focused customer, supplier and transaction intelligence.</p>
-            </div>
-            <div class="text-right">
-                <p class="text-sm text-slate-500">Last updated</p>
-                <p class="text-sm font-medium text-slate-700">{{ now()->format('M d, Y H:i') }}</p>
-            </div>
+    <div class="bg-white px-4 py-3 rounded-md border border-zoho-border flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+            <h1 class="text-lg font-semibold text-gray-900">Dashboard</h1>
+            <p class="text-xs text-zoho-muted mt-0.5">Business overview — customers, suppliers and transactions</p>
+        </div>
+        <div class="text-left sm:text-right">
+            <p class="text-xs text-zoho-muted">Last updated</p>
+            <p class="text-xs font-medium text-gray-700">{{ now()->format('M d, Y H:i') }}</p>
         </div>
     </div>
 
     <!-- Primary Metrics -->
-    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 mb-8">
-        <div class="bg-white p-7 rounded-[26px] shadow-[0_20px_60px_-40px_rgba(15,23,42,0.16)] border border-[#E4E0D6] hover:shadow-[0_24px_80px_-40px_rgba(15,23,42,0.20)] transition-shadow duration-300">
-            <p class="text-sm font-medium text-slate-500">Total Customers</p>
-            <p class="text-4xl font-serif font-semibold text-slate-900 mt-4">{{ $customers->count() }}</p>
-            <p class="text-sm text-amber-700 mt-3">Active customer records</p>
+    <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-7 gap-3">
+        <div class="bg-white px-3 py-3 rounded-md border border-zoho-border">
+            <p class="text-xs text-zoho-muted">Customers</p>
+            <p class="text-xl font-semibold text-gray-900 mt-1">{{ $customers->count() }}</p>
         </div>
-
-        <div class="bg-white p-7 rounded-[26px] shadow-[0_20px_60px_-40px_rgba(15,23,42,0.16)] border border-[#E4E0D6] hover:shadow-[0_24px_80px_-40px_rgba(15,23,42,0.20)] transition-shadow duration-300">
-            <p class="text-sm font-medium text-slate-500">Total Suppliers</p>
-            <p class="text-4xl font-serif font-semibold text-slate-900 mt-4">{{ $suppliers->count() }}</p>
-            <p class="text-sm text-amber-700 mt-3">Active supplier records</p>
+        <div class="bg-white px-3 py-3 rounded-md border border-zoho-border">
+            <p class="text-xs text-zoho-muted">Suppliers</p>
+            <p class="text-xl font-semibold text-gray-900 mt-1">{{ $suppliers->count() }}</p>
         </div>
-
-        <div class="bg-white p-7 rounded-[26px] shadow-[0_20px_60px_-40px_rgba(15,23,42,0.16)] border border-[#E4E0D6] hover:shadow-[0_24px_80px_-40px_rgba(15,23,42,0.20)] transition-shadow duration-300">
-            <p class="text-sm font-medium text-slate-500">Total Transactions</p>
-            <p class="text-4xl font-serif font-semibold text-slate-900 mt-4">{{ $totalTransactions }}</p>
-            <p class="text-sm text-slate-500 mt-3">All transaction events included</p>
+        <div class="bg-white px-3 py-3 rounded-md border border-zoho-border">
+            <p class="text-xs text-zoho-muted">Transactions</p>
+            <p class="text-xl font-semibold text-gray-900 mt-1">{{ $totalTransactions }}</p>
         </div>
-
-        <div class="bg-white p-7 rounded-[26px] shadow-[0_20px_60px_-40px_rgba(15,23,42,0.16)] border border-[#E4E0D6] hover:shadow-[0_24px_80px_-40px_rgba(15,23,42,0.20)] transition-shadow duration-300">
-            <p class="text-sm font-medium text-slate-500">Total Received</p>
-            <p class="text-4xl font-serif font-semibold text-amber-700 mt-4">₹{{ number_format($totalReceived, 2) }}</p>
-            <p class="text-sm text-slate-500 mt-3">Incoming payments and receipts</p>
+        <div class="bg-white px-3 py-3 rounded-md border border-zoho-border">
+            <p class="text-xs text-zoho-muted">Received</p>
+            <p class="text-xl font-semibold text-emerald-600 mt-1">₹{{ number_format($totalReceived, 2) }}</p>
         </div>
-
-        <div class="bg-white p-7 rounded-[26px] shadow-[0_20px_60px_-40px_rgba(15,23,42,0.16)] border border-[#E4E0D6] hover:shadow-[0_24px_80px_-40px_rgba(15,23,42,0.20)] transition-shadow duration-300">
-            <p class="text-sm font-medium text-slate-500">Total Disbursed</p>
-            <p class="text-4xl font-serif font-semibold text-rose-600 mt-4">₹{{ number_format($totalDisbursed, 2) }}</p>
-            <p class="text-sm text-slate-500 mt-3">Outgoing item and payment flows</p>
+        <div class="bg-white px-3 py-3 rounded-md border border-zoho-border">
+            <p class="text-xs text-zoho-muted">Paid</p>
+            <p class="text-xl font-semibold text-blue-600 mt-1">₹{{ number_format($totalPaid, 2) }}</p>
         </div>
-
-        <div class="bg-white p-7 rounded-[26px] shadow-[0_20px_60px_-40px_rgba(15,23,42,0.16)] border border-[#E4E0D6] hover:shadow-[0_24px_80px_-40px_rgba(15,23,42,0.20)] transition-shadow duration-300">
-            <p class="text-sm font-medium text-slate-500">Average Transaction Value</p>
-            <p class="text-4xl font-serif font-semibold text-slate-900 mt-4">₹{{ number_format($averageTransaction, 2) }}</p>
-            <p class="text-sm text-slate-500 mt-3">Average value per transaction</p>
+        <div class="bg-white px-3 py-3 rounded-md border border-zoho-border">
+            <p class="text-xs text-zoho-muted">Sales (Item Out)</p>
+            <p class="text-xl font-semibold text-rose-600 mt-1">₹{{ number_format($totalDisbursed, 2) }}</p>
+        </div>
+        <div class="bg-white px-3 py-3 rounded-md border border-zoho-border">
+            <p class="text-xs text-zoho-muted">Purchases (Item In)</p>
+            <p class="text-xl font-semibold text-violet-600 mt-1">₹{{ number_format($totalPurchased, 2) }}</p>
         </div>
     </div>
 
-    <div class="grid grid-cols-1 xl:grid-cols-3 gap-6 mb-8">
-        <div class="bg-white p-7 rounded-[28px] shadow-[0_22px_70px_-40px_rgba(15,23,42,0.18)] border border-[#E4E0D6]">
-            <h3 class="text-lg font-serif font-semibold text-slate-900 mb-5">Receivables / Payables</h3>
-            <div class="grid grid-cols-1 gap-4">
-                <div class="rounded-3xl border border-[#F0E7D8] p-5 bg-[#FEF9F2]">
-                    <p class="text-xs uppercase tracking-[0.18em] text-slate-400">Customer Receivable</p>
-                    <p class="mt-3 text-2xl font-serif font-semibold text-amber-700">₹{{ number_format($customerReceivable, 2) }}</p>
+    <!-- Aging + Inventory snapshot -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+        <div class="bg-white p-4 rounded-md border border-zoho-border">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="text-sm font-semibold text-gray-900">Customer Receivables Aging</h3>
+                <a href="{{ route('aging.page') }}" class="text-xs font-medium text-zoho-blue hover:underline">View report →</a>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <div class="rounded border border-zoho-border px-2.5 py-2 bg-gray-50">
+                    <p class="text-[11px] text-zoho-muted">0–30</p>
+                    <p class="text-sm font-semibold text-emerald-600 mt-1">₹{{ number_format($agingTotals['current'], 2) }}</p>
                 </div>
-                <div class="rounded-3xl border border-[#F0E7D8] p-5 bg-[#FEF6F5]">
-                    <p class="text-xs uppercase tracking-[0.18em] text-slate-400">Supplier Payable</p>
-                    <p class="mt-3 text-2xl font-serif font-semibold text-rose-700">₹{{ number_format($supplierPayable, 2) }}</p>
+                <div class="rounded border border-zoho-border px-2.5 py-2 bg-gray-50">
+                    <p class="text-[11px] text-zoho-muted">31–60</p>
+                    <p class="text-sm font-semibold text-amber-600 mt-1">₹{{ number_format($agingTotals['days_31_60'], 2) }}</p>
                 </div>
-                <div class="rounded-3xl border border-[#F0E7D8] p-5 bg-[#F3F8FF]">
-                    <p class="text-xs uppercase tracking-[0.18em] text-slate-400">Customer Payable</p>
-                    <p class="mt-3 text-2xl font-serif font-semibold text-slate-900">₹{{ number_format($customerPayable, 2) }}</p>
+                <div class="rounded border border-zoho-border px-2.5 py-2 bg-gray-50">
+                    <p class="text-[11px] text-zoho-muted">61–90</p>
+                    <p class="text-sm font-semibold text-orange-600 mt-1">₹{{ number_format($agingTotals['days_61_90'], 2) }}</p>
                 </div>
-                <div class="rounded-3xl border border-[#F0E7D8] p-5 bg-[#F8F4FF]">
-                    <p class="text-xs uppercase tracking-[0.18em] text-slate-400">Supplier Receivable</p>
-                    <p class="mt-3 text-2xl font-serif font-semibold text-violet-700">₹{{ number_format($supplierReceivable, 2) }}</p>
+                <div class="rounded border border-zoho-border px-2.5 py-2 bg-gray-50">
+                    <p class="text-[11px] text-zoho-muted">90+</p>
+                    <p class="text-sm font-semibold text-rose-600 mt-1">₹{{ number_format($agingTotals['days_90_plus'], 2) }}</p>
                 </div>
             </div>
+            <p class="text-xs text-zoho-muted mt-3">Outstanding total: <span class="font-semibold text-gray-900">₹{{ number_format($agingTotals['total'], 2) }}</span></p>
         </div>
 
-        <div class="bg-white p-7 rounded-[28px] shadow-[0_22px_70px_-40px_rgba(15,23,42,0.18)] border border-[#E4E0D6]">
-            <h3 class="text-lg font-serif font-semibold text-slate-900 mb-5">Net Balance Snapshot</h3>
-            <div class="grid grid-cols-1 gap-4">
-                <div class="rounded-3xl p-5 bg-[#FAF7F2] border border-[#F0E7D8]">
-                    <p class="text-sm text-slate-500">Customer total balance</p>
-                    <p class="text-2xl font-serif font-semibold {{ $customerBalance >= 0 ? 'text-amber-700' : 'text-rose-700' }} mt-3">₹{{ number_format(abs($customerBalance), 2) }}</p>
-                    <p class="text-xs uppercase tracking-[0.18em] text-slate-400 mt-2">{{ $customerBalance >= 0 ? 'Net receivable' : 'Net payable' }}</p>
-                </div>
-                <div class="rounded-3xl p-5 bg-[#FAF7F2] border border-[#F0E7D8]">
-                    <p class="text-sm text-slate-500">Supplier total balance</p>
-                    <p class="text-2xl font-serif font-semibold {{ $supplierBalance >= 0 ? 'text-amber-700' : 'text-rose-700' }} mt-3">₹{{ number_format(abs($supplierBalance), 2) }}</p>
-                    <p class="text-xs uppercase tracking-[0.18em] text-slate-400 mt-2">{{ $supplierBalance >= 0 ? 'Net receivable' : 'Net payable' }}</p>
-                </div>
+        <div class="bg-white p-4 rounded-md border border-zoho-border">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="text-sm font-semibold text-gray-900">Inventory</h3>
+                <a href="{{ route('products.page') }}" class="text-xs font-medium text-zoho-blue hover:underline">Manage →</a>
             </div>
-        </div>
-
-        <div class="bg-white p-7 rounded-[28px] shadow-[0_22px_70px_-40px_rgba(15,23,42,0.18)] border border-[#E4E0D6]">
-            <h3 class="text-lg font-serif font-semibold text-slate-900 mb-5">Activity Snapshot</h3>
-            <div class="grid grid-cols-2 gap-4">
-                <div class="rounded-3xl p-5 bg-[#F4F7FB] border border-[#E9EEF5]">
-                    <p class="text-sm text-slate-500">Customers</p>
-                    <p class="text-2xl font-serif font-semibold text-slate-900 mt-3">{{ $customers->count() }}</p>
+            <div class="grid grid-cols-2 gap-2">
+                <div class="rounded border border-zoho-border px-3 py-3 bg-gray-50">
+                    <p class="text-xs text-zoho-muted">Active products</p>
+                    <p class="text-xl font-semibold text-gray-900 mt-1">{{ $productCount }}</p>
                 </div>
-                <div class="rounded-3xl p-5 bg-[#F8F2FB] border border-[#EFE4F7]">
-                    <p class="text-sm text-slate-500">Suppliers</p>
-                    <p class="text-2xl font-serif font-semibold text-slate-900 mt-3">{{ $suppliers->count() }}</p>
-                </div>
-                <div class="rounded-3xl p-5 bg-[#F6FBF6] border border-[#E6F2EA]">
-                    <p class="text-sm text-slate-500">Received</p>
-                    <p class="text-2xl font-serif font-semibold text-amber-700 mt-3">₹{{ number_format($totalReceived, 2) }}</p>
-                </div>
-                <div class="rounded-3xl p-5 bg-[#FFF5F5] border border-[#F5E2E2]">
-                    <p class="text-sm text-slate-500">Disbursed</p>
-                    <p class="text-2xl font-serif font-semibold text-rose-700 mt-3">₹{{ number_format($totalDisbursed, 2) }}</p>
+                <div class="rounded border border-zoho-border px-3 py-3 bg-gray-50">
+                    <p class="text-xs text-zoho-muted">Low stock</p>
+                    <p class="text-xl font-semibold {{ $lowStockCount > 0 ? 'text-amber-600' : 'text-gray-900' }} mt-1">{{ $lowStockCount }}</p>
                 </div>
             </div>
         </div>
     </div>
 
-    <div class="grid grid-cols-1 xl:grid-cols-2 gap-6 mb-8">
-        <div class="bg-white p-7 rounded-[28px] shadow-[0_22px_70px_-40px_rgba(15,23,42,0.18)] border border-[#E4E0D6]">
-            <h3 class="text-lg font-serif font-semibold text-slate-900 mb-4">Transaction Count Trend</h3>
-            <canvas id="transactionTrendChart" width="400" height="220"></canvas>
+    <div class="grid grid-cols-1 xl:grid-cols-3 gap-3">
+        <div class="bg-white p-4 rounded-md border border-zoho-border">
+            <h3 class="text-sm font-semibold text-gray-900 mb-3">Receivables / Payables</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-1 gap-2">
+                <div class="rounded border border-zoho-border px-3 py-2.5 bg-gray-50">
+                    <p class="text-[11px] uppercase tracking-wide text-zoho-muted">Customer Receivable</p>
+                    <p class="mt-1 text-base font-semibold text-emerald-600">₹{{ number_format($customerReceivable, 2) }}</p>
+                </div>
+                <div class="rounded border border-zoho-border px-3 py-2.5 bg-gray-50">
+                    <p class="text-[11px] uppercase tracking-wide text-zoho-muted">Supplier Payable</p>
+                    <p class="mt-1 text-base font-semibold text-rose-600">₹{{ number_format($supplierPayable, 2) }}</p>
+                </div>
+                <div class="rounded border border-zoho-border px-3 py-2.5 bg-gray-50">
+                    <p class="text-[11px] uppercase tracking-wide text-zoho-muted">Customer Payable</p>
+                    <p class="mt-1 text-base font-semibold text-gray-900">₹{{ number_format($customerPayable, 2) }}</p>
+                </div>
+                <div class="rounded border border-zoho-border px-3 py-2.5 bg-gray-50">
+                    <p class="text-[11px] uppercase tracking-wide text-zoho-muted">Supplier Receivable</p>
+                    <p class="mt-1 text-base font-semibold text-gray-900">₹{{ number_format($supplierReceivable, 2) }}</p>
+                </div>
+            </div>
         </div>
 
-        <div class="bg-white p-7 rounded-[28px] shadow-[0_22px_70px_-40px_rgba(15,23,42,0.18)] border border-[#E4E0D6]">
-            <h3 class="text-lg font-serif font-semibold text-slate-900 mb-4">Transaction Value Trend</h3>
-            <canvas id="transactionValueChart" width="400" height="220"></canvas>
+        <div class="bg-white p-4 rounded-md border border-zoho-border">
+            <h3 class="text-sm font-semibold text-gray-900 mb-3">Net Balance</h3>
+            <div class="space-y-2">
+                <div class="rounded border border-zoho-border px-3 py-3 bg-gray-50">
+                    <p class="text-xs text-zoho-muted">Customer total balance</p>
+                    <p class="text-lg font-semibold {{ $customerBalance >= 0 ? 'text-emerald-600' : 'text-rose-600' }} mt-1">₹{{ number_format(abs($customerBalance), 2) }}</p>
+                    <p class="text-[11px] uppercase tracking-wide text-zoho-muted mt-1">{{ $customerBalance >= 0 ? 'Net receivable' : 'Net payable' }}</p>
+                </div>
+                <div class="rounded border border-zoho-border px-3 py-3 bg-gray-50">
+                    <p class="text-xs text-zoho-muted">Supplier total balance</p>
+                    <p class="text-lg font-semibold {{ $supplierBalance >= 0 ? 'text-emerald-600' : 'text-rose-600' }} mt-1">₹{{ number_format(abs($supplierBalance), 2) }}</p>
+                    <p class="text-[11px] uppercase tracking-wide text-zoho-muted mt-1">{{ $supplierBalance >= 0 ? 'Net receivable' : 'Net payable' }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white p-4 rounded-md border border-zoho-border">
+            <h3 class="text-sm font-semibold text-gray-900 mb-3">Activity Snapshot</h3>
+            <div class="grid grid-cols-2 gap-2">
+                <div class="rounded border border-zoho-border px-3 py-3 bg-gray-50">
+                    <p class="text-xs text-zoho-muted">Customers</p>
+                    <p class="text-lg font-semibold text-gray-900 mt-1">{{ $customers->count() }}</p>
+                </div>
+                <div class="rounded border border-zoho-border px-3 py-3 bg-gray-50">
+                    <p class="text-xs text-zoho-muted">Suppliers</p>
+                    <p class="text-lg font-semibold text-gray-900 mt-1">{{ $suppliers->count() }}</p>
+                </div>
+                <div class="rounded border border-zoho-border px-3 py-3 bg-gray-50">
+                    <p class="text-xs text-zoho-muted">Received</p>
+                    <p class="text-base font-semibold text-emerald-600 mt-1">₹{{ number_format($totalReceived, 2) }}</p>
+                </div>
+                <div class="rounded border border-zoho-border px-3 py-3 bg-gray-50">
+                    <p class="text-xs text-zoho-muted">Disbursed</p>
+                    <p class="text-base font-semibold text-rose-600 mt-1">₹{{ number_format($totalDisbursed, 2) }}</p>
+                </div>
+            </div>
         </div>
     </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-        <div class="bg-white p-7 rounded-[28px] shadow-[0_22px_70px_-40px_rgba(15,23,42,0.18)] border border-[#E4E0D6]">
-            <h3 class="text-lg font-serif font-semibold text-slate-900 mb-4">Transaction Type Breakdown</h3>
-            <canvas id="transactionTypeChart" width="400" height="220"></canvas>
-            <div class="mt-6 grid grid-cols-2 gap-3">
+    <div class="grid grid-cols-1 xl:grid-cols-2 gap-3">
+        <div class="bg-white p-4 rounded-md border border-zoho-border">
+            <h3 class="text-sm font-semibold text-gray-900 mb-3">Transaction Count Trend</h3>
+            <canvas id="transactionTrendChart" width="400" height="200"></canvas>
+        </div>
+        <div class="bg-white p-4 rounded-md border border-zoho-border">
+            <h3 class="text-sm font-semibold text-gray-900 mb-3">Transaction Value Trend</h3>
+            <canvas id="transactionValueChart" width="400" height="200"></canvas>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+        <div class="bg-white p-4 rounded-md border border-zoho-border">
+            <h3 class="text-sm font-semibold text-gray-900 mb-3">Transaction Type Breakdown</h3>
+            <canvas id="transactionTypeChart" width="400" height="200"></canvas>
+            <div class="mt-3 grid grid-cols-2 gap-2">
                 @foreach($transactionTypeCounts as $type => $count)
-                <div class="rounded-[24px] border border-[#E8E4DD] p-4 bg-[#FAF7F0]">
-                    <p class="text-sm font-medium text-slate-600">{{ $type }}</p>
-                    <p class="text-xl font-serif font-semibold text-slate-900 mt-2">{{ $count }}</p>
-                    <p class="text-sm text-slate-500 mt-1">₹{{ number_format($transactionTypeAmounts[$type] ?? 0, 2) }}</p>
+                <div class="rounded border border-zoho-border px-3 py-2.5 bg-gray-50">
+                    <p class="text-xs font-medium text-gray-600">{{ $type }}</p>
+                    <p class="text-base font-semibold text-gray-900 mt-1">{{ $count }}</p>
+                    <p class="text-xs text-zoho-muted mt-0.5">₹{{ number_format($transactionTypeAmounts[$type] ?? 0, 2) }}</p>
                 </div>
                 @endforeach
             </div>
         </div>
 
-        <div class="bg-white p-7 rounded-[28px] shadow-[0_22px_70px_-40px_rgba(15,23,42,0.18)] border border-[#E4E0D6]">
-            <h3 class="text-lg font-serif font-semibold text-slate-900 mb-4">Party Distribution</h3>
-            <canvas id="partyChart" width="400" height="220"></canvas>
-            <div class="mt-6 grid grid-cols-2 gap-3">
-                <div class="rounded-[24px] border border-[#E8E4DD] p-4 bg-[#EFF6FF]">
-                    <p class="text-sm font-medium text-slate-600">Customers</p>
-                    <p class="text-2xl font-serif font-semibold text-slate-900 mt-2">{{ $customers->count() }}</p>
+        <div class="bg-white p-4 rounded-md border border-zoho-border">
+            <h3 class="text-sm font-semibold text-gray-900 mb-3">Party Distribution</h3>
+            <canvas id="partyChart" width="400" height="200"></canvas>
+            <div class="mt-3 grid grid-cols-2 gap-2">
+                <div class="rounded border border-zoho-border px-3 py-2.5 bg-gray-50">
+                    <p class="text-xs font-medium text-gray-600">Customers</p>
+                    <p class="text-lg font-semibold text-gray-900 mt-1">{{ $customers->count() }}</p>
                 </div>
-                <div class="rounded-[24px] border border-[#E8E4DD] p-4 bg-[#F5F3FF]">
-                    <p class="text-sm font-medium text-slate-600">Suppliers</p>
-                    <p class="text-2xl font-serif font-semibold text-slate-900 mt-2-slate-900 mt-2">{{ $suppliers->count() }}</p>
+                <div class="rounded border border-zoho-border px-3 py-2.5 bg-gray-50">
+                    <p class="text-xs font-medium text-gray-600">Suppliers</p>
+                    <p class="text-lg font-semibold text-gray-900 mt-1">{{ $suppliers->count() }}</p>
                 </div>
             </div>
         </div>
     </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-        <div class="bg-white p-7 rounded-[28px] shadow-[0_22px_70px_-40px_rgba(15,23,42,0.18)] border border-[#E4E0D6]">
-            <h3 class="text-lg font-serif font-semibold text-slate-900 mb-4">Top Customers by Balance</h3>
-            <div class="space-y-4">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+        <div class="bg-white p-4 rounded-md border border-zoho-border">
+            <h3 class="text-sm font-semibold text-gray-900 mb-3">Top Customers by Balance</h3>
+            <div class="space-y-2">
                 @forelse($topCustomers as $customer)
-                <div class="flex items-center justify-between p-4 bg-[#F8F6F2] rounded-[24px] border border-[#E8E2D7]">
-                    <div class="flex items-center gap-3">
-                        <div class="h-11 w-11 rounded-full bg-[#EFF2FF] flex items-center justify-center text-slate-900 font-semibold">{{ substr($customer->name, 0, 1) }}</div>
-                        <div>
-                            <p class="font-medium text-slate-900">{{ $customer->name }}</p>
-                            <p class="text-sm text-slate-500">Customer balance</p>
+                <div class="flex items-center justify-between px-3 py-2 rounded border border-zoho-border bg-gray-50">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="h-8 w-8 rounded-full bg-white border border-zoho-border flex items-center justify-center text-xs font-semibold text-gray-700 shrink-0">{{ substr($customer->name, 0, 1) }}</div>
+                        <div class="min-w-0">
+                            <p class="text-sm font-medium text-gray-900 truncate">{{ $customer->name }}</p>
+                            <p class="text-xs text-zoho-muted">Customer balance</p>
                         </div>
                     </div>
-                    <div class="text-right">
-                        <p class="font-semibold {{ $customer->balance >= 0 ? 'text-amber-700' : 'text-rose-700' }}">₹{{ number_format($customer->balance, 2) }}</p>
-                        <p class="text-xs text-slate-500">Received ₹{{ number_format($customer->totalCredit, 2) }}</p>
+                    <div class="text-right shrink-0 pl-2">
+                        <p class="text-sm font-semibold {{ $customer->balance >= 0 ? 'text-emerald-600' : 'text-rose-600' }}">₹{{ number_format($customer->balance, 2) }}</p>
+                        <p class="text-[11px] text-zoho-muted">Received ₹{{ number_format($customer->totalCredit, 2) }}</p>
                     </div>
                 </div>
                 @empty
-                <p class="text-sm text-slate-500">No customer balance data available yet.</p>
+                <p class="text-xs text-zoho-muted">No customer balance data available yet.</p>
                 @endforelse
             </div>
         </div>
 
-        <div class="bg-white p-7 rounded-[28px] shadow-[0_22px_70px_-40px_rgba(15,23,42,0.18)] border border-[#E4E0D6]">
-            <h3 class="text-lg font-serif font-semibold text-slate-900 mb-4">Top Suppliers by Balance</h3>
-            <div class="space-y-4">
+        <div class="bg-white p-4 rounded-md border border-zoho-border">
+            <h3 class="text-sm font-semibold text-gray-900 mb-3">Top Suppliers by Balance</h3>
+            <div class="space-y-2">
                 @forelse($topSuppliers as $supplier)
-                <div class="flex items-center justify-between p-4 bg-[#F7F3FD] rounded-[24px] border border-[#E9E4F6]">
-                    <div class="flex items-center gap-3">
-                        <div class="h-11 w-11 rounded-full bg-[#F3E8FF] flex items-center justify-center text-purple-700 font-semibold">{{ substr($supplier->name, 0, 1) }}</div>
-                        <div>
-                            <p class="font-medium text-slate-900">{{ $supplier->name }}</p>
-                            <p class="text-sm text-slate-500">Supplier balance</p>
+                <div class="flex items-center justify-between px-3 py-2 rounded border border-zoho-border bg-gray-50">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="h-8 w-8 rounded-full bg-white border border-zoho-border flex items-center justify-center text-xs font-semibold text-gray-700 shrink-0">{{ substr($supplier->name, 0, 1) }}</div>
+                        <div class="min-w-0">
+                            <p class="text-sm font-medium text-gray-900 truncate">{{ $supplier->name }}</p>
+                            <p class="text-xs text-zoho-muted">Supplier balance</p>
                         </div>
                     </div>
-                    <div class="text-right">
-                        <p class="font-semibold {{ $supplier->balance >= 0 ? 'text-amber-700' : 'text-rose-700' }}">₹{{ number_format($supplier->balance, 2) }}</p>
-                        <p class="text-xs text-slate-500">Spent ₹{{ number_format($supplier->totalDebit, 2) }}</p>
+                    <div class="text-right shrink-0 pl-2">
+                        <p class="text-sm font-semibold {{ $supplier->balance >= 0 ? 'text-emerald-600' : 'text-rose-600' }}">₹{{ number_format($supplier->balance, 2) }}</p>
+                        <p class="text-[11px] text-zoho-muted">Spent ₹{{ number_format($supplier->totalDebit, 2) }}</p>
                     </div>
                 </div>
                 @empty
-                <p class="text-sm text-slatee-500">No supplier balance data available yet.</p>
+                <p class="text-xs text-zoho-muted">No supplier balance data available yet.</p>
                 @endforelse
             </div>
         </div>
     </div>
 
-    <div class="bg-[#FEF9F2] rounded-[28px] border border-[#E5DED1] shadow-[0_24px_90px_-50px_rgba(15,23,42,0.16)]">
-        <div class="p-6 border-b border-[#E4DED3]">
-            <h3 class="text-lg font-serif font-semibold text-slate-900">Recent Transactions</h3>
-            <p class="text-slate-600 mt-1">Latest activity across all parties</p>
+    <div class="bg-white rounded-md border border-zoho-border overflow-hidden">
+        <div class="px-4 py-3 border-b border-zoho-border flex items-center justify-between gap-2">
+            <div>
+                <h3 class="text-sm font-semibold text-gray-900">Recent Transactions</h3>
+                <p class="text-xs text-zoho-muted mt-0.5">Latest activity across all parties</p>
+            </div>
+            <a href="{{ route('customer.page') }}" class="text-xs font-medium text-zoho-blue hover:underline whitespace-nowrap">View all →</a>
         </div>
         <div class="overflow-x-auto">
-            <table class="w-full min-w-[800px]">
-                <thead class="bg-slate-50">
+            <table class="w-full min-w-[720px] text-sm">
+                <thead class="bg-gray-50 border-b border-zoho-border">
                     <tr>
-                        <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-[0.15em]">Party</th>
-                        <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-[0.15em]">Party Type</th>
-                        <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-[0.15em]">Amount</th>
-                        <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-[0.15em]">Transaction Type</th>
-                        <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-[0.15em]">Date</th>
-                        <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-[0.15em]">Status</th>
+                        <th class="px-3 py-2 text-left text-[11px] font-semibold text-zoho-muted uppercase tracking-wide">Party</th>
+                        <th class="px-3 py-2 text-left text-[11px] font-semibold text-zoho-muted uppercase tracking-wide">Type</th>
+                        <th class="px-3 py-2 text-left text-[11px] font-semibold text-zoho-muted uppercase tracking-wide">Amount</th>
+                        <th class="px-3 py-2 text-left text-[11px] font-semibold text-zoho-muted uppercase tracking-wide">Transaction</th>
+                        <th class="px-3 py-2 text-left text-[11px] font-semibold text-zoho-muted uppercase tracking-wide">Date</th>
+                        <th class="px-3 py-2 text-left text-[11px] font-semibold text-zoho-muted uppercase tracking-wide">Status</th>
                     </tr>
                 </thead>
-                <tbody class="bg-white divide-y divide-slate-200">
+                <tbody class="divide-y divide-gray-100">
                     @forelse($recentTransactions as $transaction)
-                    <tr class="hover:bg-slate-50">
-                        <td class="px-6 py-4 whitespace-nowrap">
-                            <div class="flex items-center">
-                                <div class="flex-shrink-0 h-10 w-10">
-                                    <div class="h-10 w-10 rounded-full bg-gray-200 flex items-center justify-center">
-                                        <span class="text-sm font-medium text-gray-700">{{ substr($transaction->party->name ?? 'N/A', 0, 1) }}</span>
-                                    </div>
-                                </div>
-                                <div class="ml-4">
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-3 py-2.5 whitespace-nowrap">
+                            <div class="flex items-center gap-2">
+                                <div class="h-7 w-7 rounded-full bg-gray-100 flex items-center justify-center text-[11px] font-medium text-gray-700">{{ substr($transaction->party->name ?? 'N/A', 0, 1) }}</div>
+                                <div>
                                     <div class="text-sm font-medium text-gray-900">{{ $transaction->party->name ?? 'N/A' }}</div>
-                                    <div class="text-sm text-gray-500">{{ $transaction->party->party_type == 1 ? 'Customer' : 'Supplier' }}</div>
+                                    <div class="text-xs text-zoho-muted">{{ $transaction->party->party_type == 1 ? 'Customer' : 'Supplier' }}</div>
                                 </div>
                             </div>
                         </td>
-                        <td class="px-6 py-4 whitespace-nowrap">
-                            <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full {{ $transaction->party->party_type == 1 ? 'bg-blue-100 text-blue-800' : 'bg-purple-100 text-purple-800' }}">{{ $transaction->party->party_type == 1 ? 'Customer' : 'Supplier' }}</span>
+                        <td class="px-3 py-2.5 whitespace-nowrap">
+                            <span class="inline-flex px-2 py-0.5 text-[11px] font-medium rounded {{ $transaction->party->party_type == 1 ? 'bg-blue-50 text-blue-700' : 'bg-violet-50 text-violet-700' }}">{{ $transaction->party->party_type == 1 ? 'Customer' : 'Supplier' }}</span>
                         </td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">₹{{ number_format($transaction->amount, 2) }}</td>
-                        <td class="px-6 py-4 whitespace-nowrap">
-                            <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full {{ $transaction->trans_type == 'Amount Received' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800' }}">{{ $transaction->trans_type }}</span>
+                        <td class="px-3 py-2.5 whitespace-nowrap text-sm font-medium text-gray-900">₹{{ number_format($transaction->amount, 2) }}</td>
+                        <td class="px-3 py-2.5 whitespace-nowrap">
+                            @php
+                                $dashTypeClass = match ($transaction->trans_type) {
+                                    'Amount Received' => 'bg-emerald-50 text-emerald-700',
+                                    'Amount Paid' => 'bg-blue-50 text-blue-700',
+                                    'Item In' => 'bg-violet-50 text-violet-700',
+                                    default => 'bg-rose-50 text-rose-700',
+                                };
+                            @endphp
+                            <span class="inline-flex px-2 py-0.5 text-[11px] font-medium rounded {{ $dashTypeClass }}">{{ $transaction->trans_type }}</span>
                         </td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ $transaction->created_at->format('M d, Y') }}</td>
-                        <td class="px-6 py-4 whitespace-nowrap"><span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-slate-100 text-slate-800">{{ $transaction->trans_type == 'Amount Received' ? 'Completed' : 'Processed' }}</span></td>
+                        <td class="px-3 py-2.5 whitespace-nowrap text-xs text-zoho-muted">{{ $transaction->created_at->format('M d, Y') }}</td>
+                        <td class="px-3 py-2.5 whitespace-nowrap"><span class="inline-flex px-2 py-0.5 text-[11px] font-medium rounded bg-gray-100 text-gray-700">Processed</span></td>
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="6" class="px-6 py-8 text-center text-sm text-gray-500">No recent transactions available.</td>
+                        <td colspan="6" class="px-3 py-8 text-center text-xs text-zoho-muted">No recent transactions available.</td>
                     </tr>
                     @endforelse
                 </tbody>
             </table>
         </div>
-        <div class="p-4 border-t border-gray-200 text-right">
-            <a href="{{ route('customer.page') }}" class="text-blue-600 hover:text-blue-800 font-medium">View all transactions →</a>
-        </div>
     </div>
 
-    <!-- Chart.js Scripts -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function() {
@@ -274,20 +311,22 @@
             const transactionTypeCounts = @json(array_values($transactionTypeCounts));
             const partyCounts = @json([$customers->count(), $suppliers->count()]);
 
-            const transactionTrendCtx = document.getElementById('transactionTrendChart').getContext('2d');
-            new Chart(transactionTrendCtx, {
+            const gridColor = 'rgba(229, 231, 235, 0.9)';
+            const tickColor = '#6b7280';
+
+            new Chart(document.getElementById('transactionTrendChart').getContext('2d'), {
                 type: 'line',
                 data: {
                     labels: monthlyLabels,
                     datasets: [{
                         label: 'Transaction Count',
                         data: monthlyCounts,
-                        borderColor: 'rgb(98, 68, 34)',
-                        backgroundColor: 'rgba(191, 153, 0, 0.18)',
-                        tension: 0.35,
+                        borderColor: '#2c7be5',
+                        backgroundColor: 'rgba(44, 123, 229, 0.12)',
+                        tension: 0.3,
                         fill: true,
-                        pointRadius: 5,
-                        pointBackgroundColor: 'rgb(98, 68, 34)'
+                        pointRadius: 3,
+                        pointBackgroundColor: '#2c7be5'
                     }]
                 },
                 options: {
@@ -296,22 +335,24 @@
                         legend: { display: false },
                         tooltip: { callbacks: { label: function(context) { return `${context.parsed.y} transactions`; } } }
                     },
-                    scales: { y: { beginAtZero: true, grid: { color: 'rgba(148, 163, 184, 0.15)' }, ticks: { color: '#475569' } }, x: { grid: { color: 'rgba(148, 163, 184, 0.12)' }, ticks: { color: '#475569' } } }
+                    scales: {
+                        y: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: tickColor } },
+                        x: { grid: { color: gridColor }, ticks: { color: tickColor } }
+                    }
                 }
             });
 
-            const transactionValueCtx = document.getElementById('transactionValueChart').getContext('2d');
-            new Chart(transactionValueCtx, {
+            new Chart(document.getElementById('transactionValueChart').getContext('2d'), {
                 type: 'bar',
                 data: {
                     labels: monthlyLabels,
                     datasets: [{
                         label: 'Transaction Value',
                         data: monthlyAmounts,
-                        backgroundColor: 'rgba(98, 68, 34, 0.72)',
-                        borderColor: 'rgb(98, 68, 34)',
-                        borderWidth: 1,
-                        borderRadius: 8
+                        backgroundColor: 'rgba(44, 123, 229, 0.75)',
+                        borderColor: '#2c7be5',
+                        borderWidth: 0,
+                        borderRadius: 4
                     }]
                 },
                 options: {
@@ -323,48 +364,43 @@
                     scales: {
                         y: {
                             beginAtZero: true,
-                            grid: { color: 'rgba(148, 163, 184, 0.15)' },
-                            ticks: { callback: function(value) { return `₹${value.toLocaleString()}`; }, color: '#475569' }
+                            grid: { color: gridColor },
+                            ticks: { callback: function(value) { return `₹${value.toLocaleString()}`; }, color: tickColor }
                         },
-                        x: {
-                            grid: { color: 'rgba(148, 163, 184, 0.12)' },
-                            ticks: { color: '#475569' }
-                        }
+                        x: { grid: { color: gridColor }, ticks: { color: tickColor } }
                     }
                 }
             });
 
-            const transactionTypeCtx = document.getElementById('transactionTypeChart').getContext('2d');
-            new Chart(transactionTypeCtx, {
+            new Chart(document.getElementById('transactionTypeChart').getContext('2d'), {
                 type: 'doughnut',
                 data: {
                     labels: transactionTypeLabels,
                     datasets: [{
                         data: transactionTypeCounts,
-                        backgroundColor: ['rgb(186, 135, 30)', 'rgb(79, 70, 229)'],
-                        hoverOffset: 10
+                        backgroundColor: ['#e11d48', '#10b981', '#7c3aed', '#2c7be5'],
+                        hoverOffset: 4
                     }]
                 },
                 options: {
                     responsive: true,
-                    plugins: { legend: { position: 'bottom', labels: { color: '#334155' } } }
+                    plugins: { legend: { position: 'bottom', labels: { color: '#374151', boxWidth: 12, font: { size: 11 } } } }
                 }
             });
 
-            const partyCtx = document.getElementById('partyChart').getContext('2d');
-            new Chart(partyCtx, {
+            new Chart(document.getElementById('partyChart').getContext('2d'), {
                 type: 'doughnut',
                 data: {
                     labels: ['Customers', 'Suppliers'],
                     datasets: [{
                         data: partyCounts,
-                        backgroundColor: ['rgb(56, 65, 93)', 'rgb(124, 58, 237)'],
+                        backgroundColor: ['#2c7be5', '#64748b'],
                         borderWidth: 0
                     }]
                 },
                 options: {
                     responsive: true,
-                    plugins: { legend: { position: 'bottom', labels: { color: '#334155' } } }
+                    plugins: { legend: { position: 'bottom', labels: { color: '#374151', boxWidth: 12, font: { size: 11 } } } }
                 }
             });
         });

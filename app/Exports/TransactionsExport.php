@@ -3,7 +3,7 @@
 namespace App\Exports;
 
 use App\Models\Transaction;
-use Maatwebsite\Excel\Concerns\FromArray;
+use App\Services\BalanceService;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
@@ -17,9 +17,6 @@ class TransactionsExport implements FromCollection, WithHeadings, ShouldAutoSize
         $this->transactions = $transactions;
     }
 
-    /**
-     * Prepare the data for export.
-     */
     public function collection()
     {
         $data = [];
@@ -28,24 +25,16 @@ class TransactionsExport implements FromCollection, WithHeadings, ShouldAutoSize
 
         foreach ($this->transactions as $index => $transaction) {
             $items = json_decode($transaction->items, true) ?? [];
-            $itemTotal = 0;
-
-            // Calculate item total
-            foreach ($items as $item) {
-                $itemTotal += ($item['item_quantity'] ?? 0) * ($item['item_price'] ?? 0);
-            }
-
-            // Calculate debit and credit
-            $debit = $transaction->trans_type == 'Item Out' ? $transaction->amount + $itemTotal : 0;
-            $credit = $transaction->trans_type == 'Amount Received' ? $transaction->amount + $itemTotal : 0;
+            $parts = BalanceService::creditAndDebit($transaction);
+            $debit = $parts['debit'];
+            $credit = $parts['credit'];
 
             $totalDebit += $debit;
             $totalCredit += $credit;
 
-            // Add row data
             $data[] = [
                 'Serial' => $index + 1,
-                'Name' => $transaction->party_id, // Replace with actual name if available
+                'Type' => $transaction->trans_type,
                 'Items' => collect($items)->pluck('item_name')->implode(', '),
                 'Quantity' => collect($items)->sum('item_quantity'),
                 'Debit' => $debit ? '₹ ' . number_format($debit, 2) : '',
@@ -55,14 +44,13 @@ class TransactionsExport implements FromCollection, WithHeadings, ShouldAutoSize
             ];
         }
 
-        // Add total row
         $data[] = [
             'Serial' => '',
-            'Name' => 'Total',
+            'Type' => 'Total',
             'Items' => '',
             'Quantity' => '',
-            'Debit' => '',
-            'Credit' => '',
+            'Debit' => '₹ ' . number_format($totalDebit, 2),
+            'Credit' => '₹ ' . number_format($totalCredit, 2),
             'Balance' => '₹ ' . number_format($totalCredit - $totalDebit, 2),
             'Date' => '',
         ];
@@ -70,14 +58,11 @@ class TransactionsExport implements FromCollection, WithHeadings, ShouldAutoSize
         return collect($data);
     }
 
-    /**
-     * Define headings for the Excel file.
-     */
     public function headings(): array
     {
         return [
             'Serial',
-            'Name',
+            'Type',
             'Items',
             'Quantity',
             'Debit',

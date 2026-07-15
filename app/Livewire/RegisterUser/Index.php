@@ -19,20 +19,28 @@ class Index extends Component
         'password' => 'required|min:8|same:password_confirmation',
     ];
 
+    public function mount()
+    {
+        abort_unless(auth()->user()?->isAdmin(), 403);
+    }
+
     public function save()
     {
+        abort_unless(auth()->user()?->isAdmin(), 403);
+
         $this->validate();
 
         User::create([
             'name' => $this->name,
             'email' => $this->email,
             'password' => Hash::make($this->password),
+            'email_verified_at' => now(),
         ]);
 
         session()->flash('success', 'User created successfully!');
 
-        // Clear the form fields
         $this->reset(['name', 'email', 'password', 'password_confirmation']);
+
         return redirect()->route('dashboard');
     }
 

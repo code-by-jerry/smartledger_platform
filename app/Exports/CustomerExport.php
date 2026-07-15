@@ -34,7 +34,7 @@ class CustomerExport implements FromCollection, WithHeadings, ShouldAutoSize
         foreach ($this->list as $index => $party) {
             $data[] = [
                 'Serial' => $index + 1,
-                'Supplier Name' => $party->name,
+                'Customer Name' => $party->name,
                 'Total Credit' => '₹ ' . number_format($party->totalCredit, 2),
                 'Total Debit' => '₹ ' . number_format($party->totalDebit, 2),
                 'Balance' => '₹ ' . number_format($party->balance, 2),
@@ -44,7 +44,7 @@ class CustomerExport implements FromCollection, WithHeadings, ShouldAutoSize
         // Add total row
         $data[] = [
             'Serial' => '',
-            'Supplier Name' => 'Total',
+            'Customer Name' => 'Total',
             'Total Credit' => '₹ ' . number_format($this->totalCreditSum, 2),
             'Total Debit' => '₹ ' . number_format($this->totalDebitSum, 2),
             'Balance' => '₹ ' . number_format($this->balanceSum, 2),
@@ -60,7 +60,7 @@ class CustomerExport implements FromCollection, WithHeadings, ShouldAutoSize
     {
         return [
             'Serial',
-            'Supplier Name',
+            'Customer Name',
             'Total Credit',
             'Total Debit',
             'Balance',
