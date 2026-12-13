@@ -44,6 +44,17 @@
                     @error('password_confirmation') <span class="text-red-600 text-sm">{{ $message }}</span> @enderror
                 </div>
 
+                <div class="mb-4">
+                    <label for="role" class="block text-sm font-medium text-gray-700">Role</label>
+                    <select id="role" wire:model="role"
+                            class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+                        <option value="staff">Staff (Create &amp; Edit)</option>
+                        <option value="viewer">Viewer (Read Only)</option>
+                        <option value="owner">Owner (Full Access)</option>
+                    </select>
+                    @error('role') <span class="text-red-600 text-sm">{{ $message }}</span> @enderror
+                </div>
+
                 <div class="mt-6">
                     <button type="submit"
                             class="w-full bg-indigo-600 text-white px-4 py-2 rounded-md hover:bg-indigo-500 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-600">

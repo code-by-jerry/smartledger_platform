@@ -37,14 +37,14 @@ Written 13 Dec 2026 from a project summary, not from the source code. Every "che
 - [x] Clear empty states and error messages.
 
 ## Phase 4: Features to add (confirm each with the owner)
-- [ ] Opening balance per party
-- [ ] Invoice and receipt PDF with automatic numbering
-- [ ] GST on invoices (rates, HSN, CGST/SGST/IGST), if the business is GST registered. Have an accountant confirm the format.
-- [ ] Share statement or payment reminder on WhatsApp
-- [ ] Payment mode (cash, UPI, bank) and daily cash book
-- [ ] Expenses and a simple profit report
-- [ ] Sales and purchase returns
-- [ ] Staff logins sharing one business, with roles (changes data ownership from `user_id`, so plan it early if needed)
+- [x] Opening balance per party
+- [x] Invoice and receipt PDF with automatic numbering
+- [x] GST on invoices (rates, HSN, CGST/SGST/IGST), if the business is GST registered. Have an accountant confirm the format.
+- [x] Share statement or payment reminder on WhatsApp
+- [x] Payment mode (cash, UPI, bank) and daily cash book
+- [x] Expenses and a simple profit report
+- [x] Sales and purchase returns
+- [x] Staff logins sharing one business, with roles (changes data ownership from `user_id`, so plan it early if needed)
 
 ## Phase 5: Go live
 - [ ] `APP_DEBUG=false`, HTTPS, strong admin password with 2FA

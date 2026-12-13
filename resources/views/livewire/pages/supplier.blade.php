@@ -167,6 +167,13 @@
                 @enderror
                 <x-input.floating label="Address" wire:model="adrs_1"/>
                 <x-input.floating label="GSTIN" wire:model="gstin"/>
+                <div class="grid grid-cols-2 gap-3">
+                    <x-input.floating label="Opening Balance" type="number" step="0.01" inputmode="decimal" wire:model="opening_balance"/>
+                    <x-input.modal-select label="Opening Type" wire:model="opening_balance_type">
+                        <option value="give">You will give</option>
+                        <option value="get">You will get</option>
+                    </x-input.modal-select>
+                </div>
                 <x-input.modal-select label="Status" wire:model="other">
                     <option value="New">New</option>
                     <option value="Pending">Pending</option>

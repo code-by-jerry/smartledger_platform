@@ -95,4 +95,32 @@ class TransController extends Controller
 
         return $pdf->stream('transactions.pdf');
     }
+
+    public function generateInvoicePDF(int $transactionId)
+    {
+        $transaction = Transaction::where('id', $transactionId)
+            ->whereHas('party', fn ($q) => $q->ownedBy())
+            ->with('party.business')
+            ->firstOrFail();
+
+        $items = is_string($transaction->items)
+            ? (json_decode($transaction->items, true) ?? [])
+            : ($transaction->items ?? []);
+
+        $subtotal = (float) $transaction->amount + BalanceService::itemTotal($items);
+        $grandTotal = $subtotal + (float) ($transaction->gst_amount ?? 0);
+
+        $pdf = Pdf::loadView('pdf.invoice', [
+            'transaction' => $transaction,
+            'party' => $transaction->party,
+            'business' => $transaction->party?->business,
+            'items' => $items,
+            'subtotal' => $subtotal,
+            'grandTotal' => $grandTotal,
+        ]);
+
+        $filename = ($transaction->invoice_number ?: 'document-' . $transaction->id) . '.pdf';
+
+        return $pdf->stream($filename);
+    }
 }

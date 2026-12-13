@@ -15,7 +15,7 @@ class InventoryService
         DB::transaction(function () use ($transaction) {
             self::reverseTransactionStock($transaction);
 
-            if (! in_array($transaction->trans_type, ['Item Out', 'Item In'], true)) {
+            if (! in_array($transaction->trans_type, ['Item Out', 'Item In', 'Sales Return', 'Purchase Return'], true)) {
                 return;
             }
 
@@ -24,7 +24,7 @@ class InventoryService
                 : ($transaction->items ?? []);
 
             $userId = $transaction->party?->user_id ?? auth()->id();
-            $isIn = $transaction->trans_type === 'Item In';
+            $isIn = in_array($transaction->trans_type, ['Item In', 'Sales Return'], true);
 
             foreach ($items as $item) {
                 $productId = $item['product_id'] ?? null;

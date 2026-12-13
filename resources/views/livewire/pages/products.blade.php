@@ -104,6 +104,8 @@
                 <x-input.floating label="Name" wire:model="name"/>
                 <x-input.floating label="SKU" wire:model="sku"/>
                 <x-input.floating label="Unit" wire:model="unit"/>
+                <x-input.floating label="HSN Code" wire:model="hsn_code"/>
+                <x-input.floating label="GST Rate (%)" type="number" step="0.01" inputmode="decimal" wire:model="gst_rate"/>
                 <x-input.floating label="Purchase Price" type="number" step="0.01" inputmode="decimal" wire:model="purchase_price"/>
                 <x-input.floating label="Sale Price" type="number" step="0.01" inputmode="decimal" wire:model="sale_price"/>
                 @if($vid == '')

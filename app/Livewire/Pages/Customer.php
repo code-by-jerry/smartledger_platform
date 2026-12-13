@@ -24,6 +24,8 @@ class Customer extends Component
     public $adrs_1 = '';
     public $gstin = '';
     public $other = '';
+    public $opening_balance = 0;
+    public $opening_balance_type = 'get';
     public $is_active = true;
     public $search = '';
     public $start_date;
@@ -39,6 +41,8 @@ class Customer extends Component
             'adrs_1' => 'nullable|string|max:500',
             'gstin' => 'nullable|string|max:20',
             'other' => 'nullable|string|max:50',
+            'opening_balance' => 'nullable|numeric|min:0',
+            'opening_balance_type' => 'nullable|in:get,give',
             'is_active' => 'nullable|boolean',
         ];
     }
@@ -64,6 +68,7 @@ class Customer extends Component
 
     public function getSave()
     {
+        abort_unless(auth()->user()->canEditRecords(), 403);
         $this->validate();
 
         if ($this->other == 'Closed') {
@@ -78,7 +83,10 @@ class Customer extends Component
             'adrs_1' => $this->adrs_1 ?: null,
             'gstin' => $this->gstin ?: null,
             'other' => $this->other ?: 'New',
+            'opening_balance' => $this->opening_balance ?: 0,
+            'opening_balance_type' => $this->opening_balance_type ?: 'get',
             'user_id' => auth()->id(),
+            'business_id' => auth()->user()->business_id,
             'is_active' => $this->is_active ? 1 : 0,
         ];
 
@@ -122,6 +130,8 @@ class Customer extends Component
         $this->adrs_1 = $obj->adrs_1;
         $this->gstin = $obj->gstin;
         $this->other = $obj->other;
+        $this->opening_balance = $obj->opening_balance ?? 0;
+        $this->opening_balance_type = $obj->opening_balance_type ?: 'get';
         $this->is_active = $obj->is_active;
 
         return $obj;
@@ -137,6 +147,8 @@ class Customer extends Component
         $this->adrs_1 = '';
         $this->gstin = '';
         $this->other = null;
+        $this->opening_balance = 0;
+        $this->opening_balance_type = 'get';
         $this->is_active = true;
     }
 
@@ -151,6 +163,7 @@ class Customer extends Component
 
     public function trashData()
     {
+        abort_unless(auth()->user()->canDeleteRecords(), 403);
         if ($this->vid) {
             $obj = Party::ownedBy()->findOrFail($this->vid);
             if ($obj->transactions()->exists()) {
