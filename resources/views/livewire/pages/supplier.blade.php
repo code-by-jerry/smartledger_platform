@@ -19,14 +19,14 @@
     </div>
 
     <x-filter.drop-section>
-        <div class="w-28 border rounded-md md:w-auto">
+        <div class="w-full sm:w-auto border rounded-md">
             <x-input.floating
                 label="Start Date"
                 type="date"
                 wire:model="start_date"
             />
         </div>
-        <div class="w-28 border rounded-md md:w-auto">
+        <div class="w-full sm:w-auto border rounded-md">
             <x-input.floating
                 label="End Date"
                 type="date"
@@ -52,10 +52,10 @@
 
         @foreach($list as $index=>$row)
             <tr class="border-t text-sm hover:bg-gray-50">
-                <td class="px-3 py-2"><a href="{{route('transaction.page',[$row->id])}}">{{$index+1}}</td>
+                <td class="px-3 py-2"><a href="{{route('transaction.page',[$row->id])}}" wire:navigate>{{$index+1}}</a></td>
                 <td class="px-3 py-2">
                     <div class="flex flex-col sm:flex-row sm:items-center gap-x-3 gap-y-1">
-                        <div class="capitalize font-medium"><a class="hover:text-zoho-blue" href="{{route('transaction.page',[$row->id])}}">{{$row->name}}</a>
+                        <div class="capitalize font-medium"><a class="hover:text-zoho-blue" href="{{route('transaction.page',[$row->id])}}" wire:navigate>{{$row->name}}</a>
                         </div>
                         <div class="inline-flex items-center text-xs gap-x-2">
                             <span class="text-zoho-muted font-medium">Cr:</span>
@@ -71,8 +71,8 @@
                         </div>
                     </div>
                 </td>
-                <td class="px-3 py-2 text-left">
-                    <a href="{{route('transaction.page',[$row->id])}}">
+                <td class="px-3 py-2 text-left whitespace-nowrap">
+                    <a href="{{route('transaction.page',[$row->id])}}" wire:navigate>
                         <span class="font-semibold {{ $row->balance < 0 ? 'text-red-600' : 'text-green-600' }}">
                             ₹ {{ number_format($row->balance, 2) }}
                             </span>
@@ -91,7 +91,7 @@
                         {{--                        @endif--}}
                     </div>
                 </td>
-                <td class="px-3 py-2 text-center">
+                <td class="px-3 py-2 text-center whitespace-nowrap">
                     <span><x-button.edit wire:click="edit({{$row->id}})"/></span>
                     <span><x-button.delete wire:click="getDelete({{$row->id}})"/></span>
                 </td>

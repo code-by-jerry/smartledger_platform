@@ -13,17 +13,34 @@
 
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
+        <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
 
         <!-- Styles -->
         @livewireStyles
     </head>
-    <body class="font-sans antialiased text-sm text-gray-800 bg-zoho-surface" x-data="{ sidebarOpen: true }">
+    <body class="font-sans antialiased text-sm text-gray-800 bg-zoho-surface"
+          x-data="{ sidebarOpen: window.innerWidth >= 1024, mobileMenuOpen: false }"
+          x-on:livewire:navigated.window="mobileMenuOpen = false">
         <div class="flex h-screen overflow-hidden">
             <x-menu.sidemenu />
 
-            <div class="flex-1 min-w-0 h-screen overflow-y-auto relative z-0"
+            <div class="flex-1 min-w-0 h-screen overflow-y-auto overflow-x-hidden relative z-0 flex flex-col"
                  x-data="{ showFilter: false, startDate: '', endDate: '' }">
-                <main class="p-3 sm:p-4 lg:p-5">
+                <!-- Mobile Top Bar -->
+                <header class="lg:hidden sticky top-0 z-30 bg-white border-b border-zoho-border px-3 py-2.5 flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <button type="button" @click="mobileMenuOpen = true"
+                                class="flex items-center justify-center w-8 h-8 rounded border border-zoho-border text-gray-600 hover:bg-gray-50"
+                                aria-label="Open menu">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+                            </svg>
+                        </button>
+                        <span class="text-sm font-semibold text-gray-900 truncate">Tabbassam I Mart</span>
+                    </div>
+                </header>
+
+                <main class="flex-1 p-3 sm:p-4 lg:p-5">
                     {{ $slot }}
                 </main>
             </div>

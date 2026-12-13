@@ -97,12 +97,38 @@ class Dashboard extends Component
         $topCustomers = $customers->sortByDesc('balance')->take(5);
         $topSuppliers = $suppliers->sortByDesc('balance')->take(5);
 
-        $aging = AgingService::forUser($userId, 1);
-        $productCount = Product::ownedBy($userId)->where('is_active', true)->count();
-        $lowStockCount = Product::ownedBy($userId)
+        $agingTotals = [
+            'current' => 0.0,
+            'days_31_60' => 0.0,
+            'days_61_90' => 0.0,
+            'days_90_plus' => 0.0,
+            'total' => 0.0,
+        ];
+
+        foreach ($customers as $customer) {
+            $activeTxns = $transactionGroups->get($customer->id, collect())
+                ->where('active_id', true)
+                ->sortBy([['date', 'asc'], ['id', 'asc']]);
+
+            $aged = AgingService::ageParty($activeTxns, $customer);
+            if ($aged['total'] <= 0) {
+                continue;
+            }
+
+            $agingTotals['current'] += $aged['current'];
+            $agingTotals['days_31_60'] += $aged['days_31_60'];
+            $agingTotals['days_61_90'] += $aged['days_61_90'];
+            $agingTotals['days_90_plus'] += $aged['days_90_plus'];
+            $agingTotals['total'] += $aged['total'];
+        }
+
+        $productStats = Product::ownedBy($userId)
             ->where('is_active', true)
-            ->whereColumn('stock_qty', '<=', 'low_stock_alert')
-            ->count();
+            ->selectRaw('COUNT(*) as total_count, SUM(CASE WHEN stock_qty <= low_stock_alert THEN 1 ELSE 0 END) as low_stock_count')
+            ->first();
+
+        $productCount = (int) ($productStats->total_count ?? 0);
+        $lowStockCount = (int) ($productStats->low_stock_count ?? 0);
 
         return view('livewire.pages.dashboard')->layout('layouts.web')->with([
             'customers' => $customers,
@@ -126,7 +152,7 @@ class Dashboard extends Component
             'transactionTypeAmounts' => $transactionTypeAmounts,
             'topCustomers' => $topCustomers,
             'topSuppliers' => $topSuppliers,
-            'agingTotals' => $aging['totals'],
+            'agingTotals' => $agingTotals,
             'productCount' => $productCount,
             'lowStockCount' => $lowStockCount,
         ]);

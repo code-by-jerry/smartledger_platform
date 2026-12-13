@@ -166,7 +166,7 @@ class Supplier extends Component
 
     public function applyDateFilter()
     {
-        $this->render();
+        $this->resetPage();
     }
 
     public function export()
@@ -246,5 +246,6 @@ class Supplier extends Component
     public function toggleInactiveFilter()
     {
         $this->is_active = ! $this->is_active;
+        $this->resetPage();
     }
 }

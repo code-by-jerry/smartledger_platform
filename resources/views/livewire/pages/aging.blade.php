@@ -58,7 +58,7 @@
                 @forelse($rows as $row)
                     <tr class="hover:bg-gray-50">
                         <td class="px-3 py-2.5">
-                            <a href="{{ route('transaction.page', $row['party_id']) }}" class="font-medium text-gray-900 hover:text-zoho-blue">{{ $row['name'] }}</a>
+                            <a href="{{ route('transaction.page', $row['party_id']) }}" wire:navigate class="font-medium text-gray-900 hover:text-zoho-blue">{{ $row['name'] }}</a>
                             @if($row['phone'])
                                 <div class="text-xs text-zoho-muted">{{ $row['phone'] }}</div>
                             @endif

@@ -1,0 +1,54 @@
+# SmartLedger: completion roadmap
+
+Written 13 Dec 2026 from a project summary, not from the source code. Every "check" item must be confirmed in the code before changing anything.
+
+## Rules for the coding agent
+- Do one task at a time. First report what the code does now, then propose the change.
+- Work on a new git branch. Back up the database before any migration.
+- Add or update a Pest test for every fix, and run the full suite after each task.
+- Do not change how balances or stock are calculated without showing before and after figures.
+
+## Phase 0: Make it run
+- [ ] `composer install`, `npm install`, `npm run build`, `php artisan test`. Record every failure.
+- [ ] Commit this working state.
+
+## Phase 1: Safety and correctness (before real users)
+- [ ] **Data isolation (check).** `/transactions/{id}`, `/transactions/pdf/{partyId}`, both list PDFs, Excel import/export and every Livewire edit/delete action must only reach the logged-in user's records. Test: user B gets 403/404 on user A's data.
+- [ ] **Register users page (check).** `/reg-users` and all its actions must be admin only. Decide whether public sign-up should stay open.
+- [ ] **One balance rule.** Unpaid customer sales currently give a negative balance, and the Dashboard labels negative as "Payable". Show "You will get" (customer owes) and "You will give" (you owe supplier) everywhere, including PDF, Excel and Aging. Test advances and overpayments too.
+- [ ] **Stock accuracy (check).** Create, edit, delete and import of transactions must all update stock exactly once. Saving the ledger entry and the stock change must succeed or fail together. Decide whether negative stock is allowed.
+- [ ] **Money precision (check).** Amounts use DECIMAL columns, not float.
+- [ ] **No silent loss (check).** Deletes ask for confirmation and are recoverable (soft delete). Deleting a party or product with history is blocked.
+- [ ] **Import safety (check).** Validate every row, show errors by row number, import all or nothing, prevent importing the same file twice.
+- [ ] **Indexes.** `transactions (party_id, active_id, date)`, `parties (user_id, party_type, is_active)`.
+
+## Phase 2: Supported versions
+- [ ] Move to PHP 8.3 or newer (8.2 security support ends 31 Dec 2026).
+- [ ] Upgrade Laravel 11 to 12, then 13 (11 no longer gets security fixes; 12 gets them until 24 Feb 2027).
+- [ ] Check that Jetstream, Livewire, dompdf and Excel packages work with the new version. Jetstream no longer receives updates, so keep it for now and do not rewrite login as part of this upgrade.
+
+## Phase 3: Make daily use simple
+- [ ] Remove the old `Customer/Index`, `Supplier/Index`, `Transaction/Index` components and `/dash` route after confirming nothing uses them.
+- [ ] Party page: two large buttons, "Sale" and "Payment received" (supplier: "Purchase" and "Payment made").
+- [ ] Entry form: date defaults to today, product search, price auto-filled, quick "add new product/customer" without leaving the form.
+- [ ] Mobile first: cards instead of wide tables, numeric keypad for amounts.
+- [ ] Global search by name or phone.
+- [ ] Disable Save while saving, so double taps do not create duplicate entries.
+- [ ] Clear empty states and error messages.
+
+## Phase 4: Features to add (confirm each with the owner)
+- [ ] Opening balance per party
+- [ ] Invoice and receipt PDF with automatic numbering
+- [ ] GST on invoices (rates, HSN, CGST/SGST/IGST), if the business is GST registered. Have an accountant confirm the format.
+- [ ] Share statement or payment reminder on WhatsApp
+- [ ] Payment mode (cash, UPI, bank) and daily cash book
+- [ ] Expenses and a simple profit report
+- [ ] Sales and purchase returns
+- [ ] Staff logins sharing one business, with roles (changes data ownership from `user_id`, so plan it early if needed)
+
+## Phase 5: Go live
+- [ ] `APP_DEBUG=false`, HTTPS, strong admin password with 2FA
+- [ ] Daily automatic backup stored off the server, with one tested restore
+- [ ] Error logging and alerts
+- [ ] Timezone `Asia/Kolkata`
+- [ ] Try it with real shop data for one week alongside the current method and compare totals

@@ -28,7 +28,7 @@
         <div class="w-full md:w-auto">
             <x-input.select
                 wire:model.live="dateFilter"
-                class="w-40 md:w-40" label="Sort BY Date">
+                class="w-full sm:w-44" label="Sort BY Date">
                 <option value="custom_range">Custom Range</option>
                 <option value="today">Today</option>
                 <option value="yesterday">Yesterday</option>
@@ -40,15 +40,15 @@
             </x-input.select>
         </div>
         @if ($dateFilter == 'custom_range')
-            <div class="w-28 rounded-md md:w-auto flex items-center gap-x-3">
-                <div class="w-full md:w-auto">
+            <div class="w-full md:w-auto flex flex-col sm:flex-row sm:items-center gap-3">
+                <div class="w-full sm:w-auto border rounded-md">
                     <x-input.floating
                         label="Start Date"
                         type="date"
                         wire:model.live="start_date"
                     />
                 </div>
-                <div class="w-28 border rounded-md md:w-auto">
+                <div class="w-full sm:w-auto border rounded-md">
                     <x-input.floating
                         label="End Date"
                         type="date"
