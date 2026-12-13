@@ -159,7 +159,7 @@
                 </td>
                 <td class="text-red">₹ {{ $row->debit }}</td>
                 <td class="text-green">₹ {{ $row->credit }}</td>
-                <td>₹ {{ $row->balance }}</td>
+                <td>₹ {{ number_format(abs($row->balance), 2) }} ({{ \App\Services\BalanceService::labelForParty((int) $party->party_type, (float) $row->balance) }})</td>
             </tr>
         @endforeach
 
@@ -167,7 +167,7 @@
             <td colspan="6" style="text-align: right;">Totals:</td>
             <td class="text-red">₹ {{ $totalDebit }}</td>
             <td class="text-green">₹ {{ $totalCredit }}</td>
-            <td>₹ {{ $totalBalance }}</td>
+            <td>₹ {{ number_format(abs($totalBalance), 2) }} ({{ \App\Services\BalanceService::labelForParty((int) $party->party_type, (float) $totalBalance) }})</td>
         </tr>
         </tbody>
     </table>

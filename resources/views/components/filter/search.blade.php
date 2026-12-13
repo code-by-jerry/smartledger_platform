@@ -1,4 +1,4 @@
-<div class="relative w-80">
+<div class="relative w-full sm:w-64 md:w-72">
     <input {{$attributes}} type="text" placeholder="Search Transactions..."
            class="p-2 pl-10 border rounded-lg w-full focus:ring-indigo-500 focus:border-indigo-100">
     <span class="absolute left-3 top-2 text-indigo-500">

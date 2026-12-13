@@ -50,7 +50,7 @@ class SupplierExport implements FromCollection, WithHeadings, WithMapping
             $supplier->other,
             number_format($supplier->totalCredit, 2),
             number_format($supplier->totalDebit, 2),
-            number_format($supplier->balance, 2),
+            number_format(abs($supplier->balance), 2) . ' (' . \App\Services\BalanceService::labelForParty(2, (float) $supplier->balance) . ')',
         ];
     }
 }

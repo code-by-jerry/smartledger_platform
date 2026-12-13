@@ -1,7 +1,10 @@
 <?php
 
-it('returns a successful response', function () {
-    $response = $this->get('/');
+use App\Models\User;
 
-    $response->assertStatus(200);
+it('redirects guests to login and renders dashboard for authenticated users', function () {
+    $this->get('/')->assertRedirect('/login');
+
+    $user = User::factory()->create();
+    $this->actingAs($user)->get('/')->assertStatus(200);
 });

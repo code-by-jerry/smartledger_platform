@@ -2,12 +2,12 @@
     <div class="bg-white px-3 py-2.5 border border-zoho-border rounded-md flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>
             <h1 class="text-base font-semibold text-gray-900">
-                {{ $partyType == '2' ? 'Payables Aging' : 'Receivables Aging' }}
+                {{ $partyType == '2' ? 'Payables Aging (You will give)' : 'Receivables Aging (You will get)' }}
             </h1>
             <p class="text-xs text-zoho-muted mt-0.5">
                 {{ $partyType == '2'
-                    ? 'Outstanding supplier balances (Item In unpaid by Amount Paid)'
-                    : 'Outstanding customer balances (Item Out unpaid by Amount Received)' }}
+                    ? 'Outstanding supplier balances — You will give (Item In unpaid by Amount Paid)'
+                    : 'Outstanding customer balances — You will get (Item Out unpaid by Amount Received)' }}
             </p>
         </div>
         <div class="flex items-center gap-2">
@@ -58,7 +58,7 @@
                 @forelse($rows as $row)
                     <tr class="hover:bg-gray-50">
                         <td class="px-3 py-2.5">
-                            <a href="{{ route('transaction.page', $row['party_id']) }}" class="font-medium text-gray-900 hover:text-zoho-blue">{{ $row['name'] }}</a>
+                            <a href="{{ route('transaction.page', $row['party_id']) }}" wire:navigate class="font-medium text-gray-900 hover:text-zoho-blue">{{ $row['name'] }}</a>
                             @if($row['phone'])
                                 <div class="text-xs text-zoho-muted">{{ $row['phone'] }}</div>
                             @endif

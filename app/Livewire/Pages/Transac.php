@@ -11,6 +11,7 @@ use App\Models\TransType;
 use App\Services\BalanceService;
 use App\Services\InventoryService;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 use Livewire\Features\SupportFileUploads\WithFileUploads;
 use Livewire\WithPagination;
@@ -153,9 +154,11 @@ class Transac extends Component
             if ($this->image && ! is_string($this->image)) {
                 $payload['image'] = $this->image->store('transactions', 'public');
             }
-            $obj = Transaction::create($payload);
-            $obj->load('party');
-            InventoryService::applyTransactionStock($obj);
+            DB::transaction(function () use ($payload) {
+                $obj = Transaction::create($payload);
+                $obj->load('party');
+                InventoryService::applyTransactionStock($obj);
+            });
             $message = 'Saved';
         } else {
             $obj = Transaction::where('id', $this->vid)
@@ -166,9 +169,11 @@ class Transac extends Component
                 $payload['image'] = $this->image->store('transactions', 'public');
             }
 
-            $obj->update($payload);
-            $obj->refresh()->load('party');
-            InventoryService::applyTransactionStock($obj);
+            DB::transaction(function () use ($obj, $payload) {
+                $obj->update($payload);
+                $obj->refresh()->load('party');
+                InventoryService::applyTransactionStock($obj);
+            });
             $message = 'Updated';
         }
 
@@ -240,11 +245,13 @@ class Transac extends Component
     public function trashData()
     {
         if ($this->vid) {
-            $obj = Transaction::where('id', $this->vid)
-                ->whereHas('party', fn ($q) => $q->ownedBy())
-                ->firstOrFail();
-            InventoryService::reverseTransactionStock($obj);
-            $obj->delete();
+            DB::transaction(function () {
+                $obj = Transaction::where('id', $this->vid)
+                    ->whereHas('party', fn ($q) => $q->ownedBy())
+                    ->firstOrFail();
+                InventoryService::reverseTransactionStock($obj);
+                $obj->delete();
+            });
             $this->showDeleteModal = false;
             $this->clearFields();
         }
@@ -272,7 +279,29 @@ class Transac extends Component
         ]);
 
         Party::ownedBy()->findOrFail($this->party_id);
-        Excel::import(new TransactionsImport, $this->file->getRealPath());
+
+        $path = $this->file->getRealPath();
+        $fileHash = hash_file('sha256', $path);
+        $userId = auth()->id();
+
+        if (DB::table('import_logs')->where('user_id', $userId)->where('file_hash', $fileHash)->exists()) {
+            $this->addError('file', 'This file has already been imported.');
+            return;
+        }
+
+        DB::transaction(function () use ($path, $userId, $fileHash) {
+            Excel::import(new TransactionsImport((int) $this->party_id), $path);
+
+            DB::table('import_logs')->insert([
+                'user_id' => $userId,
+                'party_id' => (int) $this->party_id,
+                'file_hash' => $fileHash,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        });
+
+        $this->reset('file');
         session()->flash('message', 'Transactions imported successfully!');
     }
 
@@ -341,8 +370,6 @@ class Transac extends Component
 
     public function render()
     {
-        $party = Party::ownedBy()->findOrFail($this->party_id);
-
         $allActive = Transaction::where('party_id', $this->party_id)
             ->where('active_id', true)
             ->orderBy('date', 'asc')
@@ -351,30 +378,38 @@ class Transac extends Component
 
         $partyTotals = BalanceService::summarize($allActive);
 
-        $allFiltered = $this->filteredQuery()
-            ->orderBy('date', 'asc')
-            ->orderBy('id', 'asc')
-            ->get();
+        $hasFilters = trim((string) $this->searchTerm) !== '' || $this->dateFilter !== 'all';
+        $allFiltered = $hasFilters
+            ? $this->filteredQuery()->orderBy('date', 'asc')->orderBy('id', 'asc')->get()
+            : $allActive;
 
-        $filterTotals = BalanceService::summarize($allFiltered);
+        $filterTotals = $hasFilters ? BalanceService::summarize($allFiltered) : $partyTotals;
 
-        $list = $this->filteredQuery()
-            ->orderBy('date', 'asc')
-            ->orderBy('id', 'asc')
-            ->paginate(10)
-            ->withQueryString();
-
-        $offset = ($list->currentPage() - 1) * $list->perPage();
+        $perPage = 10;
+        $currentPage = \Illuminate\Pagination\Paginator::resolveCurrentPage();
+        $offset = ($currentPage - 1) * $perPage;
         $priorOnFilter = $allFiltered->take($offset);
         $openingBalance = BalanceService::summarize($priorOnFilter)['balance'];
 
-        $pageRows = BalanceService::withRunningBalances($list->getCollection(), $openingBalance);
-        $list->setCollection($pageRows);
+        $pageRows = BalanceService::withRunningBalances(
+            $allFiltered->slice($offset, $perPage)->values(),
+            $openingBalance
+        );
+
+        $list = (new \Illuminate\Pagination\LengthAwarePaginator(
+            $pageRows,
+            $allFiltered->count(),
+            $perPage,
+            $currentPage,
+            ['path' => request()->url()]
+        ))->withQueryString();
 
         return view('livewire.pages.transac')->layout('layouts.web')->with([
-            'party' => $party,
+            'party' => $this->party,
             'list' => $list,
-            'products' => Product::ownedBy()->where('is_active', true)->orderBy('name')->get(),
+            'products' => $this->showEditModal
+                ? Product::ownedBy()->where('is_active', true)->orderBy('name')->get()
+                : collect(),
             'openingBalance' => $openingBalance,
             'filterTotals' => $filterTotals,
             'partyTotals' => $partyTotals,

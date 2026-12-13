@@ -153,6 +153,12 @@ class Customer extends Component
     {
         if ($this->vid) {
             $obj = Party::ownedBy()->findOrFail($this->vid);
+            if ($obj->transactions()->exists()) {
+                $this->dispatch('notify', ...['type' => 'error', 'content' => 'Cannot delete customer with transaction history.']);
+                $this->showDeleteModal = false;
+                $this->clearFields();
+                return;
+            }
             $obj->delete();
             $this->showDeleteModal = false;
             $this->clearFields();
@@ -166,7 +172,7 @@ class Customer extends Component
 
     public function applyDateFilter()
     {
-        $this->render();
+        $this->resetPage();
     }
 
     public function export()
@@ -246,5 +252,6 @@ class Customer extends Component
     public function toggleInactiveFilter()
     {
         $this->is_active = ! $this->is_active;
+        $this->resetPage();
     }
 }

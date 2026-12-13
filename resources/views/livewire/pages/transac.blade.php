@@ -28,7 +28,7 @@
         <div class="w-full md:w-auto">
             <x-input.select
                 wire:model.live="dateFilter"
-                class="w-40 md:w-40" label="Sort BY Date">
+                class="w-full sm:w-44" label="Sort BY Date">
                 <option value="custom_range">Custom Range</option>
                 <option value="today">Today</option>
                 <option value="yesterday">Yesterday</option>
@@ -40,15 +40,15 @@
             </x-input.select>
         </div>
         @if ($dateFilter == 'custom_range')
-            <div class="w-28 rounded-md md:w-auto flex items-center gap-x-3">
-                <div class="w-full md:w-auto">
+            <div class="w-full md:w-auto flex flex-col sm:flex-row sm:items-center gap-3">
+                <div class="w-full sm:w-auto border rounded-md">
                     <x-input.floating
                         label="Start Date"
                         type="date"
                         wire:model.live="start_date"
                     />
                 </div>
-                <div class="w-28 border rounded-md md:w-auto">
+                <div class="w-full sm:w-auto border rounded-md">
                     <x-input.floating
                         label="End Date"
                         type="date"
@@ -90,11 +90,16 @@
         </div>
 
         <div class="bg-white px-3 py-3 border border-zoho-border rounded-md">
+            @php
+                $partyTypeInt = (int) $party->party_type;
+                $closingIsGet = \App\Services\BalanceService::isGetForParty($partyTypeInt, (float) $partyTotals['balance']);
+                $closingLabel = \App\Services\BalanceService::labelForParty($partyTypeInt, (float) $partyTotals['balance']);
+            @endphp
             <p class="text-xs text-zoho-muted">Closing balance</p>
-            <p class="text-xl font-semibold mt-1 {{ $partyTotals['balance'] < 0 ? 'text-rose-600' : 'text-emerald-600' }}">
-                ₹{{ number_format($partyTotals['balance'], 2) }}
+            <p class="text-xl font-semibold mt-1 {{ $closingIsGet === null ? 'text-gray-900' : ($closingIsGet ? 'text-emerald-600' : 'text-rose-600') }}">
+                ₹{{ number_format(abs($partyTotals['balance']), 2) }}
             </p>
-            <p class="text-[11px] text-zoho-muted mt-1">All active transactions</p>
+            <p class="text-[11px] font-medium {{ $closingIsGet === null ? 'text-zoho-muted' : ($closingIsGet ? 'text-emerald-600' : 'text-rose-600') }} mt-1">{{ $closingLabel }}</p>
         </div>
     </div>
 

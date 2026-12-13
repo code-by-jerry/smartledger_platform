@@ -6,6 +6,7 @@ use App\Models\Product;
 use App\Models\StockMovement;
 use App\Models\Transaction;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class InventoryService
 {
@@ -43,6 +44,11 @@ class InventoryService
                 if ($isIn) {
                     $product->stock_qty = (float) $product->stock_qty + $qty;
                 } else {
+                    if ((float) $product->stock_qty < $qty) {
+                        throw ValidationException::withMessages([
+                            'items' => "Insufficient stock for {$product->name} (available: {$product->stock_qty}).",
+                        ]);
+                    }
                     $product->stock_qty = (float) $product->stock_qty - $qty;
                 }
                 $product->save();
@@ -89,8 +95,18 @@ class InventoryService
             if ($type === 'in') {
                 $locked->stock_qty = (float) $locked->stock_qty + abs($quantity);
             } elseif ($type === 'out') {
+                if ((float) $locked->stock_qty < abs($quantity)) {
+                    throw ValidationException::withMessages([
+                        'adjust_qty' => "Insufficient stock for {$locked->name} (available: {$locked->stock_qty}).",
+                    ]);
+                }
                 $locked->stock_qty = (float) $locked->stock_qty - abs($quantity);
             } else {
+                if ($quantity < 0) {
+                    throw ValidationException::withMessages([
+                        'adjust_qty' => 'Stock quantity cannot be negative.',
+                    ]);
+                }
                 $locked->stock_qty = $quantity;
             }
 
