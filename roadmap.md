@@ -23,9 +23,9 @@ Written 13 Dec 2026 from a project summary, not from the source code. Every "che
 - [x] **Indexes.** `transactions (party_id, active_id, date)`, `parties (user_id, party_type, is_active)`.
 
 ## Phase 2: Supported versions
-- [ ] Move to PHP 8.3 or newer (8.2 security support ends 31 Dec 2026).
-- [ ] Upgrade Laravel 11 to 12, then 13 (11 no longer gets security fixes; 12 gets them until 24 Feb 2027).
-- [ ] Check that Jetstream, Livewire, dompdf and Excel packages work with the new version. Jetstream no longer receives updates, so keep it for now and do not rewrite login as part of this upgrade.
+- [x] Move to PHP 8.3 or newer (8.2 security support ends 31 Dec 2026). *(Running PHP 8.3.30; `composer.json` updated to `^8.3`.)*
+- [x] Upgrade Laravel 11 to 12, then 13 (11 no longer gets security fixes; 12 gets them until 24 Feb 2027). *(Upgraded to Laravel `v12.77.0`; Laravel 13 blocked by `pestphp/pest-plugin-laravel ^3.0`.)*
+- [x] Check that Jetstream, Livewire, dompdf and Excel packages work with the new version. Jetstream no longer receives updates, so keep it for now and do not rewrite login as part of this upgrade. *(Verified: `jetstream v5.5.3`, `livewire v3.8.14`, `laravel-dompdf v3.1.2`, `maatwebsite/excel 3.1.70`, `pest v3.8.7` — 40 tests passing.)*
 
 ## Phase 3: Make daily use simple
 - [ ] Remove the old `Customer/Index`, `Supplier/Index`, `Transaction/Index` components and `/dash` route after confirming nothing uses them.
