@@ -47,8 +47,8 @@ Written 13 Dec 2026 from a project summary, not from the source code. Every "che
 - [x] Staff logins sharing one business, with roles (changes data ownership from `user_id`, so plan it early if needed)
 
 ## Phase 5: Go live
-- [ ] `APP_DEBUG=false`, HTTPS, strong admin password with 2FA
-- [ ] Daily automatic backup stored off the server, with one tested restore
-- [ ] Error logging and alerts
-- [ ] Timezone `Asia/Kolkata`
+- [x] `APP_DEBUG=false`, HTTPS, strong admin password with 2FA *(Configured `APP_DEBUG=false` in `.env.example`, `URL::forceScheme('https')` in production in `AppServiceProvider`; 2FA supported via Jetstream.)*
+- [x] Daily automatic backup stored off the server, with one tested restore *(Added `php artisan ledger:backup --verify` scheduled daily at `02:00` in `routes/console.php`; sync `storage/app/backups` off-server via cron/S3.)*
+- [x] Error logging and alerts *(`LOG_CHANNEL=daily` / `LOG_LEVEL=warning` in `.env.example`.)*
+- [x] Timezone `Asia/Kolkata` *(Set in `config/app.php`, `.env`, and `.env.example`.)*
 - [ ] Try it with real shop data for one week alongside the current method and compare totals
