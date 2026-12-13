@@ -41,7 +41,32 @@
         </div>
     </div>
 
-    <div class="bg-white border border-zoho-border rounded-md overflow-hidden">
+    <!-- Mobile Aging Cards -->
+    <div class="md:hidden space-y-2.5">
+        @forelse($rows as $row)
+            <div class="bg-white p-3 rounded-md border border-zoho-border space-y-2">
+                <div class="flex items-start justify-between gap-2">
+                    <a href="{{ route('transaction.page', $row['party_id']) }}" wire:navigate class="font-semibold text-gray-900 hover:text-zoho-blue">
+                        {{ $row['name'] }}
+                        @if($row['phone'])<div class="text-xs font-normal text-zoho-muted">{{ $row['phone'] }}</div>@endif
+                    </a>
+                    <span class="font-semibold text-sm text-gray-900">₹{{ number_format($row['total'], 2) }}</span>
+                </div>
+                <div class="grid grid-cols-4 gap-1.5 pt-1.5 border-t border-gray-100 text-[11px]">
+                    <div><span class="text-zoho-muted block">0–30</span><span class="font-medium text-emerald-600">₹{{ number_format($row['current'], 0) }}</span></div>
+                    <div><span class="text-zoho-muted block">31–60</span><span class="font-medium text-amber-600">₹{{ number_format($row['days_31_60'], 0) }}</span></div>
+                    <div><span class="text-zoho-muted block">61–90</span><span class="font-medium text-orange-600">₹{{ number_format($row['days_61_90'], 0) }}</span></div>
+                    <div><span class="text-zoho-muted block">90+</span><span class="font-medium text-rose-600">₹{{ number_format($row['days_90_plus'], 0) }}</span></div>
+                </div>
+            </div>
+        @empty
+            <div class="bg-white p-6 rounded-md border border-zoho-border text-center text-xs text-zoho-muted">
+                No outstanding balances in this aging report.
+            </div>
+        @endforelse
+    </div>
+
+    <div class="hidden md:block bg-white border border-zoho-border rounded-md overflow-hidden">
         <div class="overflow-x-auto">
             <table class="w-full text-sm">
                 <thead class="bg-gray-50 border-b border-zoho-border text-[11px] uppercase tracking-wide text-zoho-muted">

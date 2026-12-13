@@ -94,7 +94,7 @@
                 <span x-show="sidebarOpen || mobileMenuOpen" x-cloak>Profile</span>
             </a>
 
-            <a href="{{ route('dash') }}" wire:navigate
+            <a href="{{ route('profile.show') }}" wire:navigate
                class="flex items-center gap-2.5 px-2.5 py-2 rounded hover:bg-gray-50 text-gray-700">
                 <span class="flex items-center justify-center w-4 h-4 rounded-full bg-gray-100 text-[10px] font-semibold text-gray-600 shrink-0">
                     {{ strtoupper(substr(auth()->user()->name ?? 'U', 0, 1)) }}

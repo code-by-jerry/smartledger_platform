@@ -28,13 +28,13 @@ Written 13 Dec 2026 from a project summary, not from the source code. Every "che
 - [x] Check that Jetstream, Livewire, dompdf and Excel packages work with the new version. Jetstream no longer receives updates, so keep it for now and do not rewrite login as part of this upgrade. *(Verified: `jetstream v5.5.3`, `livewire v3.8.14`, `laravel-dompdf v3.1.2`, `maatwebsite/excel 3.1.70`, `pest v3.8.7` — 40 tests passing.)*
 
 ## Phase 3: Make daily use simple
-- [ ] Remove the old `Customer/Index`, `Supplier/Index`, `Transaction/Index` components and `/dash` route after confirming nothing uses them.
-- [ ] Party page: two large buttons, "Sale" and "Payment received" (supplier: "Purchase" and "Payment made").
-- [ ] Entry form: date defaults to today, product search, price auto-filled, quick "add new product/customer" without leaving the form.
-- [ ] Mobile first: cards instead of wide tables, numeric keypad for amounts.
-- [ ] Global search by name or phone.
-- [ ] Disable Save while saving, so double taps do not create duplicate entries.
-- [ ] Clear empty states and error messages.
+- [x] Remove the old `Customer/Index`, `Supplier/Index`, `Transaction/Index` components and `/dash` route after confirming nothing uses them.
+- [x] Party page: two large buttons, "Sale" and "Payment received" (supplier: "Purchase" and "Payment made").
+- [x] Entry form: date defaults to today, product search, price auto-filled, quick "add new product/customer" without leaving the form.
+- [x] Mobile first: cards instead of wide tables, numeric keypad for amounts.
+- [x] Global search by name or phone.
+- [x] Disable Save while saving, so double taps do not create duplicate entries.
+- [x] Clear empty states and error messages.
 
 ## Phase 4: Features to add (confirm each with the owner)
 - [ ] Opening balance per party

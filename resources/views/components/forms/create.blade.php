@@ -37,7 +37,9 @@
                             wire:click.prevent="$set('showEditModal', false)"
                             {{$attributes}}>Cancel</x-button.cancel>
                         <x-button.save
+                            type="button"
                             wire:click.prevent="getSave"
+                            wire:target="getSave"
                         >Save</x-button.save>
                     </div>
                 </div>
