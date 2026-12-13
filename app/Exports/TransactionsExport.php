@@ -23,6 +23,8 @@ class TransactionsExport implements FromCollection, WithHeadings, ShouldAutoSize
         $totalCredit = 0;
         $totalDebit = 0;
 
+        $partyType = (int) ($this->transactions->first()?->party?->party_type ?? 1);
+
         foreach ($this->transactions as $index => $transaction) {
             $items = json_decode($transaction->items, true) ?? [];
             $parts = BalanceService::creditAndDebit($transaction);
@@ -31,6 +33,7 @@ class TransactionsExport implements FromCollection, WithHeadings, ShouldAutoSize
 
             $totalDebit += $debit;
             $totalCredit += $credit;
+            $running = $totalCredit - $totalDebit;
 
             $data[] = [
                 'Serial' => $index + 1,
@@ -39,11 +42,12 @@ class TransactionsExport implements FromCollection, WithHeadings, ShouldAutoSize
                 'Quantity' => collect($items)->sum('item_quantity'),
                 'Debit' => $debit ? '₹ ' . number_format($debit, 2) : '',
                 'Credit' => $credit ? '₹ ' . number_format($credit, 2) : '',
-                'Balance' => '₹ ' . number_format($totalCredit - $totalDebit, 2),
+                'Balance' => '₹ ' . number_format(abs($running), 2) . ' (' . BalanceService::labelForParty($partyType, $running) . ')',
                 'Date' => $transaction->date,
             ];
         }
 
+        $finalBal = $totalCredit - $totalDebit;
         $data[] = [
             'Serial' => '',
             'Type' => 'Total',
@@ -51,7 +55,7 @@ class TransactionsExport implements FromCollection, WithHeadings, ShouldAutoSize
             'Quantity' => '',
             'Debit' => '₹ ' . number_format($totalDebit, 2),
             'Credit' => '₹ ' . number_format($totalCredit, 2),
-            'Balance' => '₹ ' . number_format($totalCredit - $totalDebit, 2),
+            'Balance' => '₹ ' . number_format(abs($finalBal), 2) . ' (' . BalanceService::labelForParty($partyType, $finalBal) . ')',
             'Date' => '',
         ];
 

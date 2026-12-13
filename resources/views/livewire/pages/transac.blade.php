@@ -90,11 +90,16 @@
         </div>
 
         <div class="bg-white px-3 py-3 border border-zoho-border rounded-md">
+            @php
+                $partyTypeInt = (int) $party->party_type;
+                $closingIsGet = \App\Services\BalanceService::isGetForParty($partyTypeInt, (float) $partyTotals['balance']);
+                $closingLabel = \App\Services\BalanceService::labelForParty($partyTypeInt, (float) $partyTotals['balance']);
+            @endphp
             <p class="text-xs text-zoho-muted">Closing balance</p>
-            <p class="text-xl font-semibold mt-1 {{ $partyTotals['balance'] < 0 ? 'text-rose-600' : 'text-emerald-600' }}">
-                ₹{{ number_format($partyTotals['balance'], 2) }}
+            <p class="text-xl font-semibold mt-1 {{ $closingIsGet === null ? 'text-gray-900' : ($closingIsGet ? 'text-emerald-600' : 'text-rose-600') }}">
+                ₹{{ number_format(abs($partyTotals['balance']), 2) }}
             </p>
-            <p class="text-[11px] text-zoho-muted mt-1">All active transactions</p>
+            <p class="text-[11px] font-medium {{ $closingIsGet === null ? 'text-zoho-muted' : ($closingIsGet ? 'text-emerald-600' : 'text-rose-600') }} mt-1">{{ $closingLabel }}</p>
         </div>
     </div>
 

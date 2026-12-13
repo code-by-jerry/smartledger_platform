@@ -121,4 +121,36 @@ class BalanceService
             return $transaction;
         });
     }
+
+    /**
+     * Human-readable direction for a party balance ("You will get" / "You will give" / "Settled").
+     *
+     * Note: credit = Amount Received/Paid, debit = Item Out/In, balance = credit - debit.
+     * - Customer (party_type = 1): negative balance => customer owes us ("You will get"); positive => advance ("You will give").
+     * - Supplier (party_type = 2): negative balance => we owe supplier ("You will give"); positive => advance ("You will get").
+     */
+    public static function labelForParty(int $partyType, float $balance): string
+    {
+        if (round($balance, 2) == 0.0) {
+            return 'Settled';
+        }
+
+        if ($partyType === 1) {
+            return $balance < 0 ? 'You will get' : 'You will give';
+        }
+
+        return $balance < 0 ? 'You will give' : 'You will get';
+    }
+
+    /**
+     * True when the net direction is "You will get", false for "You will give", null when settled.
+     */
+    public static function isGetForParty(int $partyType, float $balance): ?bool
+    {
+        if (round($balance, 2) == 0.0) {
+            return null;
+        }
+
+        return $partyType === 1 ? $balance < 0 : $balance > 0;
+    }
 }

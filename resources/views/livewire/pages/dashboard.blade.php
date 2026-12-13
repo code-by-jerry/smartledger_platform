@@ -38,28 +38,30 @@
         </div>
 
         <div class="bg-white px-4 py-3.5 rounded-md border border-zoho-border">
+            @php $custGet = \App\Services\BalanceService::isGetForParty(1, $customerBalance); @endphp
             <div class="flex items-center justify-between">
                 <p class="text-xs font-medium text-zoho-muted">Customer Net Balance</p>
-                <span class="text-[11px] font-medium px-2 py-0.5 rounded {{ $customerBalance >= 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700' }}">
-                    {{ $customerBalance >= 0 ? 'Receivable' : 'Payable' }}
+                <span class="text-[11px] font-medium px-2 py-0.5 rounded {{ $custGet === null ? 'bg-gray-100 text-gray-700' : ($custGet ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700') }}">
+                    {{ \App\Services\BalanceService::labelForParty(1, $customerBalance) }}
                 </span>
             </div>
-            <p class="text-2xl font-semibold {{ $customerBalance >= 0 ? 'text-emerald-600' : 'text-rose-600' }} mt-1.5">₹{{ number_format(abs($customerBalance), 2) }}</p>
+            <p class="text-2xl font-semibold {{ $custGet === null ? 'text-gray-900' : ($custGet ? 'text-emerald-600' : 'text-rose-600') }} mt-1.5">₹{{ number_format(abs($customerBalance), 2) }}</p>
             <p class="text-xs text-zoho-muted mt-1.5 truncate">
-                Rec ₹{{ number_format($customerReceivable, 0) }} · Pay ₹{{ number_format($customerPayable, 0) }}
+                Get ₹{{ number_format($customerReceivable, 0) }} · Give ₹{{ number_format($customerPayable, 0) }}
             </p>
         </div>
 
         <div class="bg-white px-4 py-3.5 rounded-md border border-zoho-border">
+            @php $suppGet = \App\Services\BalanceService::isGetForParty(2, $supplierBalance); @endphp
             <div class="flex items-center justify-between">
                 <p class="text-xs font-medium text-zoho-muted">Supplier Net Balance</p>
-                <span class="text-[11px] font-medium px-2 py-0.5 rounded {{ $supplierBalance >= 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700' }}">
-                    {{ $supplierBalance >= 0 ? 'Receivable' : 'Payable' }}
+                <span class="text-[11px] font-medium px-2 py-0.5 rounded {{ $suppGet === null ? 'bg-gray-100 text-gray-700' : ($suppGet ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700') }}">
+                    {{ \App\Services\BalanceService::labelForParty(2, $supplierBalance) }}
                 </span>
             </div>
-            <p class="text-2xl font-semibold {{ $supplierBalance >= 0 ? 'text-emerald-600' : 'text-rose-600' }} mt-1.5">₹{{ number_format(abs($supplierBalance), 2) }}</p>
+            <p class="text-2xl font-semibold {{ $suppGet === null ? 'text-gray-900' : ($suppGet ? 'text-emerald-600' : 'text-rose-600') }} mt-1.5">₹{{ number_format(abs($supplierBalance), 2) }}</p>
             <p class="text-xs text-zoho-muted mt-1.5 truncate">
-                Pay ₹{{ number_format($supplierPayable, 0) }} · Rec ₹{{ number_format($supplierReceivable, 0) }}
+                Give ₹{{ number_format($supplierPayable, 0) }} · Get ₹{{ number_format($supplierReceivable, 0) }}
             </p>
         </div>
     </div>

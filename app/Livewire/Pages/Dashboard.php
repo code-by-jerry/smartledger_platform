@@ -89,10 +89,12 @@ class Dashboard extends Component
         $customerBalance = $customers->sum('balance');
         $supplierBalance = $suppliers->sum('balance');
 
-        $customerReceivable = $customers->where('balance', '>', 0)->sum('balance');
-        $customerPayable = abs($customers->where('balance', '<', 0)->sum('balance'));
-        $supplierReceivable = $suppliers->where('balance', '>', 0)->sum('balance');
+        // Customer: negative balance = unpaid Item Out (You will get); positive = advance (You will give)
+        $customerReceivable = abs($customers->where('balance', '<', 0)->sum('balance'));
+        $customerPayable = $customers->where('balance', '>', 0)->sum('balance');
+        // Supplier: negative balance = unpaid Item In (You will give); positive = advance (You will get)
         $supplierPayable = abs($suppliers->where('balance', '<', 0)->sum('balance'));
+        $supplierReceivable = $suppliers->where('balance', '>', 0)->sum('balance');
 
         $topCustomers = $customers->sortByDesc('balance')->take(5);
         $topSuppliers = $suppliers->sortByDesc('balance')->take(5);

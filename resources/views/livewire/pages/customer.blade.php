@@ -71,11 +71,17 @@
                     </div>
                 </td>
                 <td class="px-3 py-2 text-left whitespace-nowrap">
+                    @php
+                        $isGet = \App\Services\BalanceService::isGetForParty(1, (float) $row->balance);
+                        $balLabel = \App\Services\BalanceService::labelForParty(1, (float) $row->balance);
+                    @endphp
                     <a href="{{route('transaction.page',[$row->id])}}" wire:navigate>
-                        <span class="font-semibold {{ $row->balance < 0 ? 'text-red-600' : 'text-green-600' }}">
-                            ₹ {{ number_format($row->balance, 2) }}
-                            </span>
-                    </a></td>
+                        <div class="font-semibold {{ $isGet === null ? 'text-gray-700' : ($isGet ? 'text-emerald-600' : 'text-rose-600') }}">
+                            ₹ {{ number_format(abs($row->balance), 2) }}
+                        </div>
+                        <div class="text-[11px] text-zoho-muted">{{ $balLabel }}</div>
+                    </a>
+                </td>
                 <td class="px-3 py-2 text-left">
                     <div class="">
 

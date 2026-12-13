@@ -109,7 +109,14 @@ class Products extends Component
     public function trashData()
     {
         if ($this->vid) {
-            Product::ownedBy()->findOrFail($this->vid)->delete();
+            $obj = Product::ownedBy()->findOrFail($this->vid);
+            if ($obj->movements()->exists()) {
+                $this->dispatch('notify', ...['type' => 'error', 'content' => 'Cannot delete product with stock movement history.']);
+                $this->showDeleteModal = false;
+                $this->clearFields();
+                return;
+            }
+            $obj->delete();
             $this->showDeleteModal = false;
             $this->clearFields();
         }

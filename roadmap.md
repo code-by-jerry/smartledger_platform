@@ -9,18 +9,18 @@ Written 13 Dec 2026 from a project summary, not from the source code. Every "che
 - Do not change how balances or stock are calculated without showing before and after figures.
 
 ## Phase 0: Make it run
-- [ ] `composer install`, `npm install`, `npm run build`, `php artisan test`. Record every failure.
-- [ ] Commit this working state.
+- [x] `composer install`, `npm install`, `npm run build`, `php artisan test`. Record every failure.
+- [x] Commit this working state.
 
 ## Phase 1: Safety and correctness (before real users)
-- [ ] **Data isolation (check).** `/transactions/{id}`, `/transactions/pdf/{partyId}`, both list PDFs, Excel import/export and every Livewire edit/delete action must only reach the logged-in user's records. Test: user B gets 403/404 on user A's data.
-- [ ] **Register users page (check).** `/reg-users` and all its actions must be admin only. Decide whether public sign-up should stay open.
-- [ ] **One balance rule.** Unpaid customer sales currently give a negative balance, and the Dashboard labels negative as "Payable". Show "You will get" (customer owes) and "You will give" (you owe supplier) everywhere, including PDF, Excel and Aging. Test advances and overpayments too.
-- [ ] **Stock accuracy (check).** Create, edit, delete and import of transactions must all update stock exactly once. Saving the ledger entry and the stock change must succeed or fail together. Decide whether negative stock is allowed.
-- [ ] **Money precision (check).** Amounts use DECIMAL columns, not float.
-- [ ] **No silent loss (check).** Deletes ask for confirmation and are recoverable (soft delete). Deleting a party or product with history is blocked.
-- [ ] **Import safety (check).** Validate every row, show errors by row number, import all or nothing, prevent importing the same file twice.
-- [ ] **Indexes.** `transactions (party_id, active_id, date)`, `parties (user_id, party_type, is_active)`.
+- [x] **Data isolation (check).** `/transactions/{id}`, `/transactions/pdf/{partyId}`, both list PDFs, Excel import/export and every Livewire edit/delete action must only reach the logged-in user's records. Test: user B gets 403/404 on user A's data.
+- [x] **Register users page (check).** `/reg-users` and all its actions must be admin only. Decide whether public sign-up should stay open. *(Public sign-up disabled in `config/fortify.php`.)*
+- [x] **One balance rule.** Unpaid customer sales currently give a negative balance, and the Dashboard labels negative as "Payable". Show "You will get" (customer owes) and "You will give" (you owe supplier) everywhere, including PDF, Excel and Aging. Test advances and overpayments too.
+- [x] **Stock accuracy (check).** Create, edit, delete and import of transactions must all update stock exactly once. Saving the ledger entry and the stock change must succeed or fail together. Decide whether negative stock is allowed. *(Negative stock blocked.)*
+- [x] **Money precision (check).** Amounts use DECIMAL columns, not float.
+- [x] **No silent loss (check).** Deletes ask for confirmation and are recoverable (soft delete). Deleting a party or product with history is blocked.
+- [x] **Import safety (check).** Validate every row, show errors by row number, import all or nothing, prevent importing the same file twice.
+- [x] **Indexes.** `transactions (party_id, active_id, date)`, `parties (user_id, party_type, is_active)`.
 
 ## Phase 2: Supported versions
 - [ ] Move to PHP 8.3 or newer (8.2 security support ends 31 Dec 2026).

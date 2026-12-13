@@ -37,7 +37,7 @@ class CustomerExport implements FromCollection, WithHeadings, ShouldAutoSize
                 'Customer Name' => $party->name,
                 'Total Credit' => '₹ ' . number_format($party->totalCredit, 2),
                 'Total Debit' => '₹ ' . number_format($party->totalDebit, 2),
-                'Balance' => '₹ ' . number_format($party->balance, 2),
+                'Balance' => '₹ ' . number_format(abs($party->balance), 2) . ' (' . \App\Services\BalanceService::labelForParty(1, (float) $party->balance) . ')',
             ];
         }
 
@@ -47,7 +47,7 @@ class CustomerExport implements FromCollection, WithHeadings, ShouldAutoSize
             'Customer Name' => 'Total',
             'Total Credit' => '₹ ' . number_format($this->totalCreditSum, 2),
             'Total Debit' => '₹ ' . number_format($this->totalDebitSum, 2),
-            'Balance' => '₹ ' . number_format($this->balanceSum, 2),
+            'Balance' => '₹ ' . number_format(abs($this->balanceSum), 2) . ' (' . \App\Services\BalanceService::labelForParty(1, (float) $this->balanceSum) . ')',
         ];
 
         return collect($data);

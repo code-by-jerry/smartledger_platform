@@ -1,0 +1,3 @@
+trans_type,amount,date,desc,items
+Item Out,0,2026-12-01,Sale,"[{""product_id"":2,""item_name"":""Bolt"",""item_quantity"":4,""item_price"":20}]"
+Amount Received,80,2026-12-02,Payment,""

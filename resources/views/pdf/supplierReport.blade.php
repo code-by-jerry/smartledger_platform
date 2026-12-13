@@ -72,9 +72,13 @@
                 <td>₹ {{ number_format($party->totalCredit, 2) }}</td>
                 <td>₹ {{ number_format($party->totalDebit, 2) }}</td>
                 <td>
-                        <span class="{{ $party->balance < 0 ? 'text-red' : 'text-green' }}">
-                            ₹ {{ number_format($party->balance, 2) }}
-                        </span>
+                    @php
+                        $pIsGet = \App\Services\BalanceService::isGetForParty(2, (float) $party->balance);
+                        $pLabel = \App\Services\BalanceService::labelForParty(2, (float) $party->balance);
+                    @endphp
+                    <span class="{{ $pIsGet === null ? '' : ($pIsGet ? 'text-green' : 'text-red') }}">
+                        ₹ {{ number_format(abs($party->balance), 2) }} ({{ $pLabel }})
+                    </span>
                 </td>
             </tr>
             @php
@@ -88,9 +92,13 @@
                 <td>₹ {{ number_format($totalCreditSum, 2) }}</td>
                 <td>₹ {{ number_format($totalDebitSum, 2) }}</td>
                 <td>
-        <span class="{{ $totalBalanceSum < 0 ? 'text-red' : 'text-green' }}">
-            ₹ {{ number_format($totalBalanceSum, 2) }}
-        </span>
+                    @php
+                        $totIsGet = \App\Services\BalanceService::isGetForParty(2, (float) $totalBalanceSum);
+                        $totLabel = \App\Services\BalanceService::labelForParty(2, (float) $totalBalanceSum);
+                    @endphp
+                    <span class="{{ $totIsGet === null ? '' : ($totIsGet ? 'text-green' : 'text-red') }}">
+                        ₹ {{ number_format(abs($totalBalanceSum), 2) }} ({{ $totLabel }})
+                    </span>
                 </td>
             </tr>
         @endforeach

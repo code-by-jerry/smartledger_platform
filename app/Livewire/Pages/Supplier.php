@@ -153,6 +153,12 @@ class Supplier extends Component
     {
         if ($this->vid) {
             $obj = Party::ownedBy()->findOrFail($this->vid);
+            if ($obj->transactions()->exists()) {
+                $this->dispatch('notify', ...['type' => 'error', 'content' => 'Cannot delete supplier with transaction history.']);
+                $this->showDeleteModal = false;
+                $this->clearFields();
+                return;
+            }
             $obj->delete();
             $this->showDeleteModal = false;
             $this->clearFields();
