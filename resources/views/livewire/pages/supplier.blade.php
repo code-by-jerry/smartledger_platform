@@ -38,7 +38,43 @@
         </div>
     </x-filter.drop-section>
 
-    <!-- Transactions Table -->
+    <!-- Mobile Supplier Cards -->
+    <div class="md:hidden space-y-2.5">
+        @forelse($list as $row)
+            @php
+                $mIsGet = \App\Services\BalanceService::isGetForParty(2, (float) $row->balance);
+                $mLabel = \App\Services\BalanceService::labelForParty(2, (float) $row->balance);
+            @endphp
+            <div class="bg-white p-3 rounded-md border border-zoho-border space-y-2">
+                <div class="flex items-start justify-between gap-2">
+                    <a href="{{ route('transaction.page', [$row->id]) }}" wire:navigate class="min-w-0">
+                        <p class="font-semibold text-gray-900 capitalize truncate">{{ $row->name }}</p>
+                        @if($row->phone)<p class="text-xs text-zoho-muted">{{ $row->phone }}</p>@endif
+                    </a>
+                    <div class="text-right shrink-0">
+                        <p class="font-semibold text-sm {{ $mIsGet === null ? 'text-gray-700' : ($mIsGet ? 'text-emerald-600' : 'text-rose-600') }}">
+                            ₹ {{ number_format(abs($row->balance), 2) }}
+                        </p>
+                        <p class="text-[11px] text-zoho-muted">{{ $mLabel }}</p>
+                    </div>
+                </div>
+                <div class="flex items-center justify-between pt-1.5 border-t border-gray-100 text-xs">
+                    <x-badge.pending-badge :status="$row->other"/>
+                    <div class="flex items-center gap-2">
+                        <x-button.edit wire:click="edit({{$row->id}})"/>
+                        <x-button.delete wire:click="getDelete({{$row->id}})"/>
+                    </div>
+                </div>
+            </div>
+        @empty
+            <div class="bg-white p-6 rounded-md border border-zoho-border text-center text-xs text-zoho-muted">
+                No suppliers found. Tap "+ New" to add your first supplier.
+            </div>
+        @endforelse
+    </div>
+
+    <!-- Desktop Suppliers Table -->
+    <div class="hidden md:block">
     <x-table.temp title="Supplier">
         <x-slot name="head">
             {{--                <th class="p-2 text-left">#</th>--}}
@@ -50,7 +86,7 @@
             <th class="p-2 text-center" width="15%">Actions</th>
         </x-slot>
 
-        @foreach($list as $index=>$row)
+        @forelse($list as $index=>$row)
             <tr class="border-t text-sm hover:bg-gray-50">
                 <td class="px-3 py-2"><a href="{{route('transaction.page',[$row->id])}}" wire:navigate>{{$index+1}}</a></td>
                 <td class="px-3 py-2">
@@ -102,9 +138,14 @@
                     <span><x-button.delete wire:click="getDelete({{$row->id}})"/></span>
                 </td>
             </tr>
-        @endforeach
+        @empty
+            <tr>
+                <td colspan="5" class="px-3 py-8 text-center text-xs text-zoho-muted">No suppliers found.</td>
+            </tr>
+        @endforelse
 
     </x-table.temp>
+    </div>
     <x-modal.delete/>
     <div class="my-5 mb-12">{{$list->links()}}</div>
 

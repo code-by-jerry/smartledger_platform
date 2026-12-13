@@ -1,6 +1,5 @@
 <?php
 
-use App\Models\Party;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\TransController;
 
@@ -9,13 +8,6 @@ Route::middleware([
     config('jetstream.auth_session'),
 ])->group(function () {
     Route::redirect('/dashboard', '/')->name('dashboard.redirect');
-
-    Route::get('/dash', function () {
-        $customers = Party::where('party_type', 1)->where('user_id', auth()->id())->where('is_active', true)->get();
-        $suppliers = Party::where('party_type', 2)->where('user_id', auth()->id())->where('is_active', true)->get();
-
-        return view('dashboard', compact('customers', 'suppliers'));
-    })->name('dash');
 
     Route::get('reg-users', App\Livewire\RegisterUser\Index::class)->name('register-users');
     Route::get('/download-customers-pdf', [\App\Http\Controllers\CustomerReportController::class, 'exportPDF'])->name('customers.pdf');

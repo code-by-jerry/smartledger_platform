@@ -42,6 +42,12 @@ class Transac extends Component
     public $grandTotal = 0;
     public $amount = 0;
     public $searchTerm = '';
+    public $productSearch = '';
+    public $showQuickProduct = false;
+    public $quickProductName = '';
+    public $quickProductSalePrice = 0;
+    public $quickProductPurchasePrice = 0;
+    public $quickProductStock = 0;
     public $party;
     public $transaction_type;
 
@@ -112,9 +118,64 @@ class Transac extends Component
             $product = Product::ownedBy()->find($value);
             if ($product && isset($this->items[$index])) {
                 $this->items[$index]['item_name'] = $product->name;
-                $this->items[$index]['item_price'] = (float) $product->sale_price;
+                $this->items[$index]['item_price'] = $this->trans_type === 'Item In'
+                    ? (float) $product->purchase_price
+                    : (float) $product->sale_price;
             }
         }
+    }
+
+    public function openEntry(string $transType): void
+    {
+        $this->clearFields();
+        $this->trans_type = $transType;
+        $this->date = now()->format('Y-m-d');
+        if (BalanceService::hasLineItems($transType) && empty($this->items)) {
+            $this->addItem();
+        }
+        $this->showEditModal = true;
+    }
+
+    public function createQuickProduct(): void
+    {
+        $this->validate([
+            'quickProductName' => 'required|string|max:255',
+            'quickProductSalePrice' => 'nullable|numeric|min:0',
+            'quickProductPurchasePrice' => 'nullable|numeric|min:0',
+            'quickProductStock' => 'nullable|numeric|min:0',
+        ]);
+
+        $product = Product::create([
+            'user_id' => auth()->id(),
+            'name' => $this->quickProductName,
+            'unit' => 'pcs',
+            'sale_price' => $this->quickProductSalePrice ?: 0,
+            'purchase_price' => $this->quickProductPurchasePrice ?: 0,
+            'stock_qty' => 0,
+            'low_stock_alert' => 0,
+            'is_active' => true,
+        ]);
+
+        if ((float) ($this->quickProductStock ?: 0) > 0) {
+            InventoryService::adjustStock($product, (float) $this->quickProductStock, 'in', 'Opening stock (quick add)');
+            $product->refresh();
+        }
+
+        $price = $this->trans_type === 'Item In'
+            ? (float) $product->purchase_price
+            : (float) $product->sale_price;
+
+        $this->items[] = [
+            'product_id' => $product->id,
+            'item_no' => '',
+            'item_name' => $product->name,
+            'item_quantity' => 1,
+            'item_price' => $price,
+            'item_total' => $price,
+        ];
+
+        $this->reset(['showQuickProduct', 'quickProductName', 'quickProductSalePrice', 'quickProductPurchasePrice', 'quickProductStock']);
+        $this->dispatch('notify', ...['type' => 'success', 'content' => 'Product added']);
     }
 
     public function removeItem($index)
@@ -408,7 +469,14 @@ class Transac extends Component
             'party' => $this->party,
             'list' => $list,
             'products' => $this->showEditModal
-                ? Product::ownedBy()->where('is_active', true)->orderBy('name')->get()
+                ? Product::ownedBy()
+                    ->where('is_active', true)
+                    ->when(trim((string) $this->productSearch) !== '', function ($q) {
+                        $term = '%' . trim((string) $this->productSearch) . '%';
+                        $q->where(fn ($sub) => $sub->where('name', 'like', $term)->orWhere('sku', 'like', $term));
+                    })
+                    ->orderBy('name')
+                    ->get()
                 : collect(),
             'openingBalance' => $openingBalance,
             'filterTotals' => $filterTotals,

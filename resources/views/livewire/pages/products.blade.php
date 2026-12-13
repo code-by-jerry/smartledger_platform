@@ -15,6 +15,38 @@
         </div>
     </div>
 
+    <!-- Mobile Product Cards -->
+    <div class="md:hidden space-y-2.5">
+        @forelse($list as $row)
+            <div class="bg-white p-3 rounded-md border border-zoho-border space-y-2">
+                <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                        <p class="font-semibold text-gray-900 truncate">{{ $row->name }}</p>
+                        <p class="text-xs text-zoho-muted">{{ $row->sku ?: 'No SKU' }} · {{ $row->unit }}</p>
+                    </div>
+                    <div class="text-right shrink-0">
+                        <p class="text-sm font-semibold text-gray-900">₹{{ number_format($row->sale_price, 2) }}</p>
+                        <p class="text-xs {{ $row->isLowStock() ? 'text-amber-600 font-medium' : 'text-zoho-muted' }}">
+                            Stock: {{ number_format($row->stock_qty, 2) }}
+                        </p>
+                    </div>
+                </div>
+                <div class="flex items-center justify-between pt-1.5 border-t border-gray-100">
+                    <button wire:click="openAdjust({{ $row->id }})" class="text-xs font-medium text-zoho-blue hover:underline">Adjust Stock</button>
+                    <div class="flex items-center gap-2">
+                        <x-button.edit wire:click="edit({{ $row->id }})"/>
+                        <x-button.delete wire:click="getDelete({{ $row->id }})"/>
+                    </div>
+                </div>
+            </div>
+        @empty
+            <div class="bg-white p-6 rounded-md border border-zoho-border text-center text-xs text-zoho-muted">
+                No products yet. Tap "+ Add Product" to add your first SKU.
+            </div>
+        @endforelse
+    </div>
+
+    <div class="hidden md:block">
     <x-table.temp title="Inventory">
         <x-slot name="head">
             <th class="px-3 py-2 text-left">SKU</th>
@@ -60,6 +92,7 @@
             </tr>
         @endforelse
     </x-table.temp>
+    </div>
 
     <div class="my-4">{{ $list->links() }}</div>
 
@@ -71,12 +104,12 @@
                 <x-input.floating label="Name" wire:model="name"/>
                 <x-input.floating label="SKU" wire:model="sku"/>
                 <x-input.floating label="Unit" wire:model="unit"/>
-                <x-input.floating label="Purchase Price" type="number" step="0.01" wire:model="purchase_price"/>
-                <x-input.floating label="Sale Price" type="number" step="0.01" wire:model="sale_price"/>
+                <x-input.floating label="Purchase Price" type="number" step="0.01" inputmode="decimal" wire:model="purchase_price"/>
+                <x-input.floating label="Sale Price" type="number" step="0.01" inputmode="decimal" wire:model="sale_price"/>
                 @if($vid == '')
-                    <x-input.floating label="Opening Stock" type="number" step="0.01" wire:model="stock_qty"/>
+                    <x-input.floating label="Opening Stock" type="number" step="0.01" inputmode="decimal" wire:model="stock_qty"/>
                 @endif
-                <x-input.floating label="Low Stock Alert" type="number" step="0.01" wire:model="low_stock_alert"/>
+                <x-input.floating label="Low Stock Alert" type="number" step="0.01" inputmode="decimal" wire:model="low_stock_alert"/>
             </div>
             @error('name') <span class="text-red-600 text-xs">{{ $message }}</span> @enderror
         </div>
@@ -89,11 +122,12 @@
                  wire:click.stop>
                 <h3 class="text-sm font-semibold text-gray-900">Set stock — {{ $name }}</h3>
                 <p class="text-xs text-zoho-muted">Current: {{ number_format($stock_qty, 2) }}</p>
-                <x-input.floating label="New stock quantity" type="number" step="0.01" wire:model="adjust_qty"/>
+                <x-input.floating label="New stock quantity" type="number" step="0.01" inputmode="decimal" wire:model="adjust_qty"/>
+                @error('adjust_qty') <p class="text-xs text-rose-600">{{ $message }}</p> @enderror
                 <x-input.floating label="Note" wire:model="adjust_note"/>
                 <div class="flex justify-end gap-2 pt-2">
                     <button type="button" wire:click="$set('showAdjustModal', false)" class="px-3 py-1.5 text-sm border border-zoho-border rounded-md">Cancel</button>
-                    <button type="button" wire:click="saveAdjust" class="px-3 py-1.5 text-sm bg-zoho-blue text-white rounded-md">Update</button>
+                    <button type="button" wire:click="saveAdjust" wire:loading.attr="disabled" wire:target="saveAdjust" class="px-3 py-1.5 text-sm bg-zoho-blue text-white rounded-md disabled:opacity-60">Update</button>
                 </div>
             </div>
         </div>

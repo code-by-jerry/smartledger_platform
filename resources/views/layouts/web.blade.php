@@ -26,9 +26,9 @@
 
             <div class="flex-1 min-w-0 h-screen overflow-y-auto overflow-x-hidden relative z-0 flex flex-col"
                  x-data="{ showFilter: false, startDate: '', endDate: '' }">
-                <!-- Mobile Top Bar -->
-                <header class="lg:hidden sticky top-0 z-30 bg-white border-b border-zoho-border px-3 py-2.5 flex items-center justify-between">
-                    <div class="flex items-center gap-2.5">
+                <!-- Top Bar (Mobile menu + Global search) -->
+                <header class="sticky top-0 z-30 bg-white border-b border-zoho-border px-3 py-2 flex items-center gap-3 justify-between">
+                    <div class="flex items-center gap-2.5 lg:hidden shrink-0">
                         <button type="button" @click="mobileMenuOpen = true"
                                 class="flex items-center justify-center w-8 h-8 rounded border border-zoho-border text-gray-600 hover:bg-gray-50"
                                 aria-label="Open menu">
@@ -36,7 +36,11 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
                             </svg>
                         </button>
-                        <span class="text-sm font-semibold text-gray-900 truncate">Tabbassam I Mart</span>
+                        <span class="text-sm font-semibold text-gray-900 truncate hidden sm:inline">Tabbassam I Mart</span>
+                    </div>
+
+                    <div class="flex-1 flex justify-end lg:justify-start">
+                        <livewire:global-search />
                     </div>
                 </header>
 
