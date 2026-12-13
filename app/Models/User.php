@@ -30,6 +30,8 @@ class User extends Authenticatable
         'email',
         'password',
         'is_admin',
+        'business_id',
+        'role',
     ];
 
     /**
@@ -72,8 +74,42 @@ class User extends Authenticatable
         return $this->hasMany(Party::class);
     }
 
+    public function business()
+    {
+        return $this->belongsTo(Business::class);
+    }
+
+    public function ensureBusiness(): Business
+    {
+        if ($this->business_id && $this->business) {
+            return $this->business;
+        }
+
+        $business = Business::create([
+            'name' => $this->name . "'s Business",
+            'owner_id' => $this->id,
+        ]);
+
+        $this->forceFill([
+            'business_id' => $business->id,
+            'role' => $this->role ?: 'owner',
+        ])->save();
+
+        return $business;
+    }
+
     public function isAdmin(): bool
     {
         return (bool) $this->is_admin;
+    }
+
+    public function canEditRecords(): bool
+    {
+        return ($this->role ?? 'owner') !== 'viewer';
+    }
+
+    public function canDeleteRecords(): bool
+    {
+        return in_array($this->role ?? 'owner', ['owner', 'admin'], true) || $this->isAdmin();
     }
 }

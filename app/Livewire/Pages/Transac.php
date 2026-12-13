@@ -38,6 +38,7 @@ class Transac extends Component
     public $end_date;
     public $active_id = true;
     public $party_type = true;
+    public $is_interstate = false;
     public $items = [];
     public $grandTotal = 0;
     public $amount = 0;
@@ -55,13 +56,14 @@ class Transac extends Component
     {
         return [
             'party_id' => 'required|exists:parties,id',
-            'trans_type' => 'required|string|in:Item Out,Amount Received,Item In,Amount Paid',
+            'trans_type' => 'required|string|in:Item Out,Amount Received,Item In,Amount Paid,Sales Return,Purchase Return',
             'desc' => 'nullable|string',
             'date' => 'required|date',
             'image' => 'nullable',
             'bill_no' => 'nullable|string|max:50',
             'payment_method' => 'nullable|string|max:50',
             'amount' => 'required|numeric|min:0',
+            'is_interstate' => 'nullable|boolean',
             'active_id' => 'nullable|boolean',
             'start_date' => 'nullable|date',
             'end_date' => 'nullable|date|after_or_equal:start_date',
@@ -70,6 +72,7 @@ class Transac extends Component
             'items.*.item_name' => 'nullable|string|max:255',
             'items.*.item_quantity' => 'nullable|numeric|min:0',
             'items.*.item_price' => 'nullable|numeric|min:0',
+            'items.*.gst_rate' => 'nullable|numeric|min:0|max:100',
         ];
     }
 
@@ -92,7 +95,16 @@ class Transac extends Component
     {
         $this->party_id = $id;
         $this->party = Party::ownedBy()->findOrFail($this->party_id);
-        $this->transaction_type = TransType::all();
+        $dbTypes = TransType::pluck('name')->all();
+        $allTypes = array_values(array_unique(array_merge($dbTypes, [
+            'Item Out',
+            'Amount Received',
+            'Item In',
+            'Amount Paid',
+            'Sales Return',
+            'Purchase Return',
+        ])));
+        $this->transaction_type = collect($allTypes)->map(fn ($name) => (object) ['name' => $name]);
         $this->date = now()->format('Y-m-d');
         // Supplier default: purchase; Customer default: sale
         $this->trans_type = ((int) $this->party->party_type === 2) ? 'Item In' : 'Item Out';
@@ -106,6 +118,8 @@ class Transac extends Component
             'item_name' => '',
             'item_quantity' => 1,
             'item_price' => 0.00,
+            'hsn_code' => '',
+            'gst_rate' => 0.00,
             'item_total' => 0.00,
         ];
     }
@@ -118,7 +132,9 @@ class Transac extends Component
             $product = Product::ownedBy()->find($value);
             if ($product && isset($this->items[$index])) {
                 $this->items[$index]['item_name'] = $product->name;
-                $this->items[$index]['item_price'] = $this->trans_type === 'Item In'
+                $this->items[$index]['hsn_code'] = $product->hsn_code ?? '';
+                $this->items[$index]['gst_rate'] = (float) ($product->gst_rate ?? 0);
+                $this->items[$index]['item_price'] = in_array($this->trans_type, ['Item In', 'Purchase Return'], true)
                     ? (float) $product->purchase_price
                     : (float) $product->sale_price;
             }
@@ -191,6 +207,7 @@ class Transac extends Component
 
     public function getSave()
     {
+        abort_unless(auth()->user()->canEditRecords(), 403);
         $this->validate();
 
         Party::ownedBy()->findOrFail($this->party_id);
@@ -199,12 +216,28 @@ class Transac extends Component
             $this->items = [];
         }
 
+        $gstTotal = 0.0;
+        foreach ($this->items as $item) {
+            $lineSub = ((float) ($item['item_quantity'] ?? 0)) * ((float) ($item['item_price'] ?? 0));
+            $gstRate = (float) ($item['gst_rate'] ?? 0);
+            $gstTotal += round($lineSub * ($gstRate / 100), 2);
+        }
+        $gstTotal = round($gstTotal, 2);
+        $cgst = $this->is_interstate ? 0.0 : round($gstTotal / 2, 2);
+        $sgst = $this->is_interstate ? 0.0 : round($gstTotal - $cgst, 2);
+        $igst = $this->is_interstate ? $gstTotal : 0.0;
+
         $payload = [
             'party_id' => $this->party_id,
             'trans_type' => $this->trans_type,
             'desc' => $this->desc ?: '-',
             'date' => $this->date ? Carbon::parse($this->date) : Carbon::now(),
             'amount' => $this->amount,
+            'gst_amount' => $gstTotal,
+            'cgst_amount' => $cgst,
+            'sgst_amount' => $sgst,
+            'igst_amount' => $igst,
+            'is_interstate' => (bool) $this->is_interstate,
             'bill_no' => $this->bill_no ?: null,
             'payment_method' => $this->payment_method ?: null,
             'items' => json_encode($this->items),
@@ -212,6 +245,21 @@ class Transac extends Component
         ];
 
         if ($this->vid == '') {
+            $prefix = match ($this->trans_type) {
+                'Item Out' => 'INV',
+                'Amount Received' => 'RCT',
+                'Item In' => 'PUR',
+                'Amount Paid' => 'PAY',
+                'Sales Return' => 'SRN',
+                'Purchase Return' => 'PRN',
+                default => 'TXN',
+            };
+            $year = ($payload['date'] instanceof Carbon ? $payload['date'] : Carbon::parse($payload['date']))->format('Y');
+            $seq = Transaction::withTrashed()
+                ->where('invoice_number', 'like', "{$prefix}-{$year}-%")
+                ->count() + 1;
+            $payload['invoice_number'] = sprintf('%s-%s-%04d', $prefix, $year, $seq);
+
             if ($this->image && ! is_string($this->image)) {
                 $payload['image'] = $this->image->store('transactions', 'public');
             }
@@ -275,6 +323,7 @@ class Transac extends Component
         $this->bill_no = $obj->bill_no;
         $this->payment_method = $obj->payment_method;
         $this->amount = $obj->amount;
+        $this->is_interstate = (bool) ($obj->is_interstate ?? false);
         $this->active_id = $obj->active_id;
 
         return $obj;
@@ -305,6 +354,7 @@ class Transac extends Component
 
     public function trashData()
     {
+        abort_unless(auth()->user()->canDeleteRecords(), 403);
         if ($this->vid) {
             DB::transaction(function () {
                 $obj = Transaction::where('id', $this->vid)
@@ -438,6 +488,8 @@ class Transac extends Component
             ->get();
 
         $partyTotals = BalanceService::summarize($allActive);
+        $partyOpening = BalanceService::openingDelta($this->party);
+        $partyTotals['balance'] = round($partyTotals['balance'] + $partyOpening, 2);
 
         $hasFilters = trim((string) $this->searchTerm) !== '' || $this->dateFilter !== 'all';
         $allFiltered = $hasFilters
@@ -450,7 +502,7 @@ class Transac extends Component
         $currentPage = \Illuminate\Pagination\Paginator::resolveCurrentPage();
         $offset = ($currentPage - 1) * $perPage;
         $priorOnFilter = $allFiltered->take($offset);
-        $openingBalance = BalanceService::summarize($priorOnFilter)['balance'];
+        $openingBalance = round(BalanceService::summarize($priorOnFilter)['balance'] + ($hasFilters ? 0.0 : $partyOpening), 2);
 
         $pageRows = BalanceService::withRunningBalances(
             $allFiltered->slice($offset, $perPage)->values(),

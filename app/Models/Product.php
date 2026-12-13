@@ -20,12 +20,18 @@ class Product extends Model
         'sale_price' => 'decimal:2',
         'stock_qty' => 'decimal:2',
         'low_stock_alert' => 'decimal:2',
+        'gst_rate' => 'decimal:2',
         'is_active' => 'boolean',
     ];
 
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function business(): BelongsTo
+    {
+        return $this->belongsTo(Business::class);
     }
 
     public function movements(): HasMany
@@ -35,7 +41,19 @@ class Product extends Model
 
     public function scopeOwnedBy($query, ?int $userId = null)
     {
-        return $query->where('user_id', $userId ?? auth()->id());
+        $user = $userId ? User::find($userId) : auth()->user();
+        if (! $user) {
+            return $query->whereRaw('1 = 0');
+        }
+
+        if ($user->business_id) {
+            return $query->where(function ($q) use ($user) {
+                $q->where('business_id', $user->business_id)
+                    ->orWhere(fn ($sub) => $sub->whereNull('business_id')->where('user_id', $user->id));
+            });
+        }
+
+        return $query->where('user_id', $user->id);
     }
 
     public function isLowStock(): bool

@@ -11,6 +11,16 @@
 
             <x-button.excel wire:click="export">Excel</x-button.excel>
             @if($party_id)
+                @php
+                    $waPhone = preg_replace('/\D+/', '', (string) ($party->phone ?? ''));
+                    $waLabel = \App\Services\BalanceService::labelForParty((int) $party->party_type, (float) $partyTotals['balance']);
+                    $waText = rawurlencode("Hello {$party->name}, your current ledger balance is ₹" . number_format(abs($partyTotals['balance']), 2) . " ({$waLabel}).");
+                    $waUrl = $waPhone ? "https://wa.me/{$waPhone}?text={$waText}" : "https://wa.me/?text={$waText}";
+                @endphp
+                <a href="{{ $waUrl }}" target="_blank" rel="noopener"
+                   class="px-3 py-1.5 rounded-md bg-emerald-600 text-white text-xs font-medium hover:bg-emerald-700">
+                    WhatsApp
+                </a>
                 <a href="{{ route('transactions.pdf', ['partyId' => $party_id]) }}?searchTerm={{ $searchTerm }}&dateFilter={{ $dateFilter }}&startDate={{ $start_date }}&endDate={{ $end_date }}"
                    target="_blank">
                     <x-button.pdf>Pdf</x-button.pdf>
@@ -154,6 +164,10 @@
                         <option value="Other">Other</option>
                     </x-input.modal-select>
                     <x-input.floating label="Description" wire:model="desc"/>
+                    <label class="inline-flex items-center gap-2 text-xs text-gray-700">
+                        <input type="checkbox" wire:model.live="is_interstate" class="rounded border-gray-300 text-zoho-blue"/>
+                        <span>Interstate supply (IGST instead of CGST + SGST)</span>
+                    </label>
                     <x-input.floating label="Transaction Image" wire:model="image" type="file"/>
                 </div>
             </div>
@@ -423,6 +437,7 @@
                     ₹ {{ number_format($row->running_balance, 2) }}
                 </td>
                 <td class="px-3 py-2 text-center whitespace-nowrap">
+                    <a href="{{ route('transactions.invoice', $row->id) }}" target="_blank" class="text-xs text-zoho-blue hover:underline mr-1">PDF</a>
                     <span><x-button.edit wire:click="edit({{$row->id}})"/></span>
                     <span><x-button.delete wire:click="getDelete({{$row->id}})"/></span>
                 </td>

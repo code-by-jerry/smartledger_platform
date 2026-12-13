@@ -17,6 +17,8 @@ class Products extends Component
     public $sku = '';
     public $name = '';
     public $unit = 'pcs';
+    public $hsn_code = '';
+    public $gst_rate = 0;
     public $purchase_price = 0;
     public $sale_price = 0;
     public $stock_qty = 0;
@@ -33,6 +35,8 @@ class Products extends Component
             'sku' => 'nullable|string|max:50',
             'name' => 'required|string|max:255',
             'unit' => 'required|string|max:30',
+            'hsn_code' => 'nullable|string|max:20',
+            'gst_rate' => 'nullable|numeric|min:0|max:100',
             'purchase_price' => 'nullable|numeric|min:0',
             'sale_price' => 'nullable|numeric|min:0',
             'stock_qty' => 'nullable|numeric',
@@ -48,13 +52,17 @@ class Products extends Component
 
     public function getSave()
     {
+        abort_unless(auth()->user()->canEditRecords(), 403);
         $this->validate();
 
         $payload = [
             'user_id' => auth()->id(),
+            'business_id' => auth()->user()->business_id,
             'sku' => $this->sku ?: null,
             'name' => $this->name,
             'unit' => $this->unit ?: 'pcs',
+            'hsn_code' => $this->hsn_code ?: null,
+            'gst_rate' => $this->gst_rate ?: 0,
             'purchase_price' => $this->purchase_price ?: 0,
             'sale_price' => $this->sale_price ?: 0,
             'low_stock_alert' => $this->low_stock_alert ?: 0,
@@ -89,6 +97,8 @@ class Products extends Component
         $this->sku = $obj->sku;
         $this->name = $obj->name;
         $this->unit = $obj->unit;
+        $this->hsn_code = $obj->hsn_code;
+        $this->gst_rate = $obj->gst_rate ?? 0;
         $this->purchase_price = $obj->purchase_price;
         $this->sale_price = $obj->sale_price;
         $this->stock_qty = $obj->stock_qty;
@@ -108,6 +118,7 @@ class Products extends Component
 
     public function trashData()
     {
+        abort_unless(auth()->user()->canDeleteRecords(), 403);
         if ($this->vid) {
             $obj = Product::ownedBy()->findOrFail($this->vid);
             if ($obj->movements()->exists()) {
